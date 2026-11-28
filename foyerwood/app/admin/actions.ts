@@ -628,6 +628,9 @@ export async function saveMarketSettingsAction(fd: FormData) {
       bankDetails: String(fd.get("bankDetails") ?? "").trim(),
       taxMention: String(fd.get("taxMention") ?? "").trim(),
       validityDays: Math.min(90, Math.max(1, intOr(fd, "validityDays", 14))),
+      interacRecipient: s(fd, "interacRecipient"),
+      paypalEmail: s(fd, "paypalEmail"),
+      paypalMe: s(fd, "paypalMe"),
     },
   });
   redirect(`/admin/settings?ok=${encodeURIComponent(`Réglages ${MARKETS[id as MarketId].names.fr} enregistrés.`)}#market-${id}`);

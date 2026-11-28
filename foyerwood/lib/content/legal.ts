@@ -80,7 +80,7 @@ Les prix sont indiqués en ${market === "fr" ? "euros, toutes taxes comprises (T
 
 ## 5. Paiement
 
-Le paiement s'effectue par **virement bancaire** sur le compte indiqué dans la facture pro forma. Une commande n'est jamais considérée comme payée sur simple déclaration : elle l'est uniquement après réception et vérification des fonds. Foyerwood ne vous demandera jamais de payer par un autre moyen ou sur un autre compte.
+Le paiement s'effectue par l'un des moyens indiqués sur la facture pro forma (**virement Interac**, **PayPal** ou **virement bancaire**), uniquement vers les coordonnées qui y figurent. Une commande n'est jamais considérée comme payée sur simple déclaration : elle l'est uniquement après réception et vérification des fonds. Foyerwood ne vous demandera jamais de payer par un autre moyen ou sur un autre compte.
 
 ## 6. Livraison
 
@@ -229,7 +229,7 @@ Plateforme européenne de règlement en ligne des litiges : https://ec.europa.eu
 ## Qui fait quoi
 
 - **Vente et relation client :** ${name} présente les produits, reçoit les précommandes, émet la facture pro forma et reste votre interlocuteur du début à la fin, y compris en cas de problème ou de remboursement.
-- **Paiement :** par virement bancaire, uniquement sur le compte indiqué sur votre facture pro forma${c.beneficiary?.trim() ? ` (titulaire : **${c.beneficiary.trim()}**)` : ""}.
+- **Paiement :** par virement Interac, PayPal ou virement bancaire, uniquement vers les coordonnées indiquées sur votre facture pro forma${c.beneficiary?.trim() ? ` (titulaire : **${c.beneficiary.trim()}**)` : ""}.
 - **Approvisionnement et livraison :** ${supplierText(co, true) ? `le bois est fourni, préparé et livré par notre fournisseur partenaire ${supplierText(co, true)}.` : "le bois est fourni, préparé et livré par notre fournisseur partenaire."} ${name} ne possède pas d'entrepôt.
 
 ## Propriété intellectuelle
@@ -286,7 +286,7 @@ Prices are shown in ${market === "ca" ? "Canadian dollars, before tax (GST/HST a
 
 ## 5. Payment
 
-Payment is made by **bank transfer** to the account shown on the pro forma invoice. An order is never considered paid on the customer's word alone: only once the funds have been received and verified. Foyerwood will never ask you to pay by another method or to another account.
+Payment is made using one of the methods shown on the pro forma invoice (**Interac e-Transfer**, **PayPal** or **bank transfer**), only to the details shown there. An order is never considered paid on the customer's word alone: only once the funds have been received and verified. Foyerwood will never ask you to pay by another method or to another account.
 
 ## 6. Delivery
 
@@ -429,7 +429,7 @@ ${co.host.trim()}
 ## Who does what
 
 - **Sales and customer service:** ${name} presents the products, receives pre-orders, issues the pro forma invoice and remains your contact from start to finish, including if there is a problem or a refund.
-- **Payment:** by bank transfer, only to the account shown on your pro forma invoice${c.beneficiary?.trim() ? ` (account holder: **${c.beneficiary.trim()}**)` : ""}.
+- **Payment:** by Interac e-Transfer, PayPal or bank transfer, only to the details shown on your pro forma invoice${c.beneficiary?.trim() ? ` (account holder: **${c.beneficiary.trim()}**)` : ""}.
 - **Supply and delivery:** ${supplierText(co, false) ? `the wood is supplied, prepared and delivered by our partner supplier ${supplierText(co, false)}.` : "the wood is supplied, prepared and delivered by our partner supplier."} ${name} does not own a warehouse.
 
 ## Intellectual property

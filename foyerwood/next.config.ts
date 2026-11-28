@@ -22,6 +22,41 @@ const nextConfig: NextConfig = {
     // resized in the browser first; Vercel caps request bodies at 4.5 MB.
     serverActions: { bodySizeLimit: "4mb" },
   },
+  // Short, guessable addresses for the legal pages (Canada is the live market).
+  async redirects() {
+    const fr: Array<[string, string]> = [
+      ["mentions-legales", "mentions-legales"],
+      ["cgv", "conditions-generales-de-vente"],
+      ["conditions-generales-de-vente", "conditions-generales-de-vente"],
+      ["politique-de-confidentialite", "politique-de-confidentialite"],
+      ["confidentialite", "politique-de-confidentialite"],
+      ["remboursement", "politique-d-annulation"],
+      ["politique-d-annulation", "politique-d-annulation"],
+      ["retours", "retours-et-reclamations"],
+    ];
+    const en: Array<[string, string]> = [
+      ["legal-notice", "legal-notice"],
+      ["terms", "terms-of-sale"],
+      ["terms-of-sale", "terms-of-sale"],
+      ["privacy", "privacy-policy"],
+      ["privacy-policy", "privacy-policy"],
+      ["refund-policy", "cancellation-policy"],
+      ["returns", "returns-and-claims"],
+    ];
+    return [
+      ...fr.flatMap(([from, to]) => [
+        { source: `/${from}`, destination: `/ca/informations/${to}`, permanent: true },
+        { source: `/ca/${from}`, destination: `/ca/informations/${to}`, permanent: true },
+        { source: `/ca/legal/${from}`, destination: `/ca/informations/${to}`, permanent: true },
+      ]),
+      ...en.flatMap(([from, to]) => [
+        { source: `/${from}`, destination: `/ca/en/legal/${to}`, permanent: true },
+        { source: `/ca/en/${from}`, destination: `/ca/en/legal/${to}`, permanent: true },
+      ]),
+      { source: "/a-propos", destination: "/ca/a-propos", permanent: true },
+      { source: "/about", destination: "/ca/en/about", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
