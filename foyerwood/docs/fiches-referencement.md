@@ -10,7 +10,7 @@ Toutes les informations ci-dessous sont à copier **à l'identique** sur chaque 
 | Nom de l'entreprise | Foyerwood |
 | Site web | https://www.foyerwoods.com |
 | Lien boutique (pour les annonces) | https://www.foyerwoods.com/ca/boutique |
-| Téléphone | +1 438 239 3632 |
+| Téléphone | +1 581 905 2520 |
 | E-mail | firewoodofficial@gmail.com (ou contact@foyerwoods.com une fois la boîte créée chez LWS) |
 | Catégorie principale | Fournisseur de bois de chauffage (Google : « Firewood supplier ») |
 | Catégories secondaires | Livraison de bois de chauffage · Fournisseur de granulés de bois |
