@@ -26,3 +26,8 @@ export const Youtube = ({ className }: P) => (
     <path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor" />
   </svg>
 );
+export const Tiktok = ({ className }: P) => (
+  <svg viewBox="0 0 24 24" className={className} aria-hidden {...base}>
+    <path d="M14 4v10.2a3.3 3.3 0 1 1-3.3-3.3M14 4c.3 2.2 1.9 3.9 4.2 4.1" />
+  </svg>
+);

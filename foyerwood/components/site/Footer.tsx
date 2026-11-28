@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Landmark, Mail, MessageCircle, Phone, Clock } from "lucide-react";
 import { Logo } from "@/components/art/Logo";
-import { Instagram, Facebook, Linkedin, Youtube } from "@/components/art/SocialIcons";
+import { Instagram, Facebook, Linkedin, Youtube, Tiktok } from "@/components/art/SocialIcons";
 import { NewsletterForm } from "./NewsletterForm";
 import type { SiteContext } from "@/lib/site-context";
 import type { Article } from "@/lib/data/blog";
@@ -44,6 +44,7 @@ export function Footer({ ctx, articles = [] }: { ctx: SiteContext; articles?: Ar
     { href: social.facebook, Icon: Facebook, label: "Facebook" },
     { href: social.linkedin, Icon: Linkedin, label: "LinkedIn" },
     { href: social.youtube, Icon: Youtube, label: "YouTube" },
+    { href: social.tiktok, Icon: Tiktok, label: "TikTok" },
   ].filter((s) => s.href);
   const heading = "mb-5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-wood";
   const list = "space-y-2.5 text-[0.92rem] text-cream/70";
