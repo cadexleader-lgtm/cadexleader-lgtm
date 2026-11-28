@@ -645,6 +645,10 @@ export async function saveCompanyAction(fd: FormData) {
     host: s(fd, "host"),
     mediator: s(fd, "mediator"),
     email: s(fd, "email"),
+    supplierName: s(fd, "supplierName"),
+    supplierRegistration: s(fd, "supplierRegistration"),
+    supplierAddress: s(fd, "supplierAddress"),
+    supplierWebsite: s(fd, "supplierWebsite"),
   });
   await setSetting("social", {
     instagram: s(fd, "instagram"),

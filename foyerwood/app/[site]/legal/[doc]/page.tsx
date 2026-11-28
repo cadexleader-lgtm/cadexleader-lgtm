@@ -8,6 +8,7 @@ import { LEGAL_DOCS, isLegalDoc, legalPath } from "@/lib/sites";
 import { legalDoc, LEGAL_UPDATED } from "@/lib/content/legal";
 import { PARTNER_CREDIT, PHOTO_CREDITS } from "@/lib/photo-credits";
 import { fmt, formatDate, money } from "@/lib/format";
+import { getSetting } from "@/lib/data/settings";
 
 type Props = { params: Promise<{ site: string; doc: string }> };
 
@@ -21,6 +22,7 @@ async function build(id: string, doc: string) {
     whatsapp: settings.whatsappNumber,
     freeFrom: freeThresholdCents ? money(site, freeThresholdCents, market.currency) : null,
     missing: t.legal.toComplete,
+    beneficiary: (await getSetting("billing"))[site.market]?.beneficiary ?? null,
   });
   return { ctx, content, doc };
 }

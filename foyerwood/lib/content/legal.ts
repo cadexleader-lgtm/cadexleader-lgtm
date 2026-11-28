@@ -13,11 +13,27 @@ export interface LegalCtx {
   whatsapp: string | null;
   freeFrom: string | null;
   missing: string;
+  /** Account holder receiving the transfers (pro forma), if set. */
+  beneficiary?: string | null;
 }
 
 export const LEGAL_UPDATED = "2026-11-01";
 
 const v = (value: string | null | undefined, missing: string) => (value && value.trim() ? value.trim() : `*${missing}*`);
+/** A "- label : value" list line, or nothing when the value is empty (no "to be completed" placeholders on the live site). */
+const li = (label: string, value: string | null | undefined, sep = " : ") => (value && value.trim() ? `\n- ${label}${sep}${value.trim()}` : "");
+
+/** Who supplies and delivers, when the partner supplier is set in the settings. */
+function supplierText(co: CompanySettings, fr: boolean): string | null {
+  const name = co.supplierName?.trim();
+  if (!name) return null;
+  const extra = [
+    co.supplierRegistration?.trim() ? `${fr ? "immatriculation" : "registration"} ${co.supplierRegistration.trim()}` : null,
+    co.supplierAddress?.trim() || null,
+    co.supplierWebsite?.trim() || null,
+  ].filter(Boolean);
+  return `**${name}**${extra.length ? ` (${extra.join(", ")})` : ""}`;
+}
 
 export function legalDoc(doc: LegalDoc, market: MarketId, lang: Lang, c: LegalCtx): { title: string; body: string } {
   const fr = lang === "fr";
@@ -44,7 +60,7 @@ const consumerLawEn: Record<MarketId, string> = {
 };
 
 const FR: Record<LegalDoc, (a: Args) => { title: string; body: string }> = {
-  terms: ({ market, name, contact }) => ({
+  terms: ({ market, name, contact, co }) => ({
     title: "Conditions générales de vente",
     body: `## 1. Objet
 
@@ -68,7 +84,7 @@ Le paiement s'effectue par **virement bancaire** sur le compte indiqué dans la 
 
 ## 6. Livraison
 
-La livraison est effectuée par notre fournisseur partenaire local, dans les zones desservies, selon la [politique de livraison](./politique-de-livraison). Elle est gratuite dans les conditions affichées sur le site et rappelées sur la facture pro forma.
+La livraison est effectuée par notre fournisseur partenaire${supplierText(co, true) ? ` ${supplierText(co, true)}` : " local"}, dans les zones desservies, selon la [politique de livraison](./politique-de-livraison). Elle est gratuite dans les conditions affichées sur le site et rappelées sur la facture pro forma.
 
 ## 7. Annulation${market === "fr" ? " et droit de rétractation" : ""}
 
@@ -194,30 +210,27 @@ L'humidité se mesure au cœur d'une bûche **fraîchement fendue**, sur plusieu
 Selon le cas : complément de livraison, remplacement, avoir ou remboursement. Nos engagements s'ajoutent aux garanties légales dont vous bénéficiez.`,
   }),
 
-  notice: ({ market, name, contact, co, c }) => ({
+  notice: ({ market, name, co, c }) => ({
     title: "Mentions légales",
-    body: `## Éditeur du site
+    body: `## Éditeur du site et vendeur
 
-- Raison sociale : **${name}**
-- Adresse : ${v(co.address, c.missing)}
-- ${market === "fr" ? "Immatriculation (RCS / SIREN)" : "Numéro d'entreprise"} : ${v(co.registration, c.missing)}
-- ${market === "fr" ? "N° de TVA intracommunautaire" : "Numéros de taxes"} : ${v(co.vatNumber, c.missing)}
-- Directeur de la publication : ${v(co.publisher, c.missing)}
-- Contact : ${contact}
-
+- Raison sociale : **${name}**${co.tradeName && co.legalName && co.tradeName !== co.legalName ? `, exploitée sous le nom commercial **${co.tradeName}**` : ""}${li("Adresse", co.address)}${li(market === "fr" ? "Immatriculation (RCS / SIREN)" : "Numéro d'entreprise", co.registration)}${li(market === "fr" ? "N° de TVA intracommunautaire" : "Numéros de taxes", co.vatNumber)}${li("Directeur de la publication", co.publisher)}${li("E-mail", c.contactEmail || co.email)}${li("Téléphone et WhatsApp", c.whatsapp)}
+${co.host?.trim() ? `
 ## Hébergement
 
-${v(co.host, c.missing)}
+${co.host.trim()}
+` : ""}${market === "fr" && co.mediator?.trim() ? `
+## Médiation de la consommation
 
-${market === "fr" ? `## Médiation de la consommation
-
-${v(co.mediator, c.missing)}
+${co.mediator.trim()}
 
 Plateforme européenne de règlement en ligne des litiges : https://ec.europa.eu/consumers/odr
+` : ""}
+## Qui fait quoi
 
-` : ""}## Modèle d'activité
-
-Foyerwood est une plateforme de distribution : les produits sont préparés et livrés par des fournisseurs partenaires indépendants dans chaque pays. Foyerwood ne possède pas d'entrepôts.
+- **Vente et relation client :** ${name} présente les produits, reçoit les précommandes, émet la facture pro forma et reste votre interlocuteur du début à la fin, y compris en cas de problème ou de remboursement.
+- **Paiement :** par virement bancaire, uniquement sur le compte indiqué sur votre facture pro forma${c.beneficiary?.trim() ? ` (titulaire : **${c.beneficiary.trim()}**)` : ""}.
+- **Approvisionnement et livraison :** ${supplierText(co, true) ? `le bois est fourni, préparé et livré par notre fournisseur partenaire ${supplierText(co, true)}.` : "le bois est fourni, préparé et livré par notre fournisseur partenaire."} ${name} ne possède pas d'entrepôt.
 
 ## Propriété intellectuelle
 
@@ -253,7 +266,7 @@ Un bon allumage (par le haut), un bois sec et un appareil performant réduisent 
 };
 
 const EN: Record<LegalDoc, (a: Args) => { title: string; body: string }> = {
-  terms: ({ market, name, contact }) => ({
+  terms: ({ market, name, contact, co }) => ({
     title: "Terms of sale",
     body: `## 1. Purpose
 
@@ -277,7 +290,7 @@ Payment is made by **bank transfer** to the account shown on the pro forma invoi
 
 ## 6. Delivery
 
-Delivery is carried out by our local partner supplier within our service areas, as described in the [delivery policy](./delivery-policy). It is free under the conditions shown on the site and repeated on the pro forma invoice.
+Delivery is carried out by our partner supplier${supplierText(co, false) ? ` ${supplierText(co, false)}` : ""} within our service areas, as described in the [delivery policy](./delivery-policy). It is free under the conditions shown on the site and repeated on the pro forma invoice.
 
 ## 7. Cancellation
 
@@ -403,24 +416,21 @@ Moisture is measured in the center of a **freshly split** log, on several logs, 
 Depending on the case: additional delivery, replacement, credit or refund. These commitments are in addition to your legal warranties.`,
   }),
 
-  notice: ({ name, contact, co, c }) => ({
+  notice: ({ name, co, c }) => ({
     title: "Legal notice",
-    body: `## Site publisher
+    body: `## Site publisher and seller
 
-- Company: **${name}**
-- Address: ${v(co.address, c.missing)}
-- Business number: ${v(co.registration, c.missing)}
-- Tax numbers: ${v(co.vatNumber, c.missing)}
-- Publication manager: ${v(co.publisher, c.missing)}
-- Contact: ${contact}
-
+- Company: **${name}**${co.tradeName && co.legalName && co.tradeName !== co.legalName ? `, operating as **${co.tradeName}**` : ""}${li("Address", co.address, ": ")}${li("Business number", co.registration, ": ")}${li("Tax numbers", co.vatNumber, ": ")}${li("Publication manager", co.publisher, ": ")}${li("Email", c.contactEmail || co.email, ": ")}${li("Phone and WhatsApp", c.whatsapp, ": ")}
+${co.host?.trim() ? `
 ## Hosting
 
-${v(co.host, c.missing)}
+${co.host.trim()}
+` : ""}
+## Who does what
 
-## Business model
-
-Foyerwood is a distribution platform: products are prepared and delivered by independent partner suppliers in each country. Foyerwood does not own warehouses.
+- **Sales and customer service:** ${name} presents the products, receives pre-orders, issues the pro forma invoice and remains your contact from start to finish, including if there is a problem or a refund.
+- **Payment:** by bank transfer, only to the account shown on your pro forma invoice${c.beneficiary?.trim() ? ` (account holder: **${c.beneficiary.trim()}**)` : ""}.
+- **Supply and delivery:** ${supplierText(co, false) ? `the wood is supplied, prepared and delivered by our partner supplier ${supplierText(co, false)}.` : "the wood is supplied, prepared and delivered by our partner supplier."} ${name} does not own a warehouse.
 
 ## Intellectual property
 
