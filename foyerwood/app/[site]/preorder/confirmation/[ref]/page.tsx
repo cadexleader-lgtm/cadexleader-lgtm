@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, CheckCircle2, FileText, Landmark, Mail, MapPin, MessageCircle, Phone, Route, ShieldCheck } from "lucide-react";
+import { Check, CheckCircle2, FileText, Landmark, Mail, MapPin, MessageCircle, Phone, Route, ShieldCheck, Smartphone, Wallet } from "lucide-react";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ClearCartOnMount, WhatsappOptIn } from "@/components/cart/ConfirmationClient";
 import { ButtonLink, btn } from "@/components/ui";
 import { loadSite } from "@/lib/site-context";
 import { getActiveQuotation, getOrderForCustomer, quotationTotal } from "@/lib/data/orders";
 import { getSetting } from "@/lib/data/settings";
+import { hasAnyPayment, paymentMethods } from "@/lib/payment";
 import { stageOf } from "@/lib/customer-messages";
 import { CUSTOMER_STEPS, customerStepIndex } from "@/lib/order-status";
 import { routePath } from "@/lib/sites";
@@ -45,6 +46,8 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
   const billing = billingAll[order.marketId];
   const stage = stageOf(order.status);
   const stepIndex = customerStepIndex(order.status);
+  const dueCents = quote ? quotationTotal(quote) : order.subtotalCents - (order.discountCents ?? 0);
+  const pay = paymentMethods(billing, dueCents, order.currency);
   const due = money(site, quote ? quotationTotal(quote) : order.subtotalCents - (order.discountCents ?? 0), order.currency);
   const pfPath = pf ? `/documents/proforma/${encodeURIComponent(pf)}?t=${encodeURIComponent(tk)}` : null;
   const c = t.confirmation;
@@ -184,18 +187,45 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
                     <dt className="text-sm text-stone">{c.payRef}</dt>
                     <dd className="break-all font-mono font-semibold text-wood-600">{pf ?? order.reference}</dd>
                   </div>
+                  {quote?.validUntil && (
+                    <div className="border-b border-line px-4 py-2.5 text-sm font-semibold text-wood-600">{fmt(c.payBefore, { date: formatDate(quote.validUntil, site.locale) })}</div>
+                  )}
                   <div className="px-4 py-3">
-                    <dt className="flex items-center gap-2 text-sm text-stone"><Landmark className="h-4 w-4 text-wood-600" /> {c.payBank}</dt>
-                    {billing?.beneficiary || billing?.bankDetails ? (
-                      <dd className="mt-2 space-y-1 text-sm">
-                        {billing.beneficiary && <p>{c.payBeneficiary} : <strong>{billing.beneficiary}</strong></p>}
-                        {billing.bankDetails && <p className="whitespace-pre-line font-mono text-[0.85rem]">{billing.bankDetails}</p>}
-                      </dd>
-                    ) : (
-                      <dd className="mt-2 text-sm text-stone">{c.payBankMissing}</dd>
-                    )}
-                    {quote?.validUntil && <p className="mt-2 text-sm font-semibold text-wood-600">{fmt(c.payBefore, { date: formatDate(quote.validUntil, site.locale) })}</p>}
+                    <dt className="text-sm font-semibold text-charcoal">{c.payChoose}</dt>
+                    {!hasAnyPayment(pay) && <dd className="mt-2 text-sm text-stone">{c.payBankMissing}</dd>}
                   </div>
+                  {pay.interac && (
+                    <div className="border-t border-line px-4 py-3">
+                      <dt className="flex items-center gap-2 font-semibold"><Smartphone className="h-4 w-4 text-wood-600" /> {c.payInterac}</dt>
+                      <dd className="mt-1.5 space-y-1 text-sm">
+                        <p>{c.payInteracTo} <strong className="break-all">{pay.interac}</strong></p>
+                        <p className="text-stone">{fmt(c.payInteracHint, { ref: pf ?? order.reference })}</p>
+                      </dd>
+                    </div>
+                  )}
+                  {pay.paypal && (
+                    <div className="border-t border-line px-4 py-3">
+                      <dt className="flex items-center gap-2 font-semibold"><Wallet className="h-4 w-4 text-wood-600" /> PayPal</dt>
+                      <dd className="mt-1.5 space-y-2 text-sm">
+                        {pay.paypal.link && (
+                          <a href={pay.paypal.link} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ffc439] px-5 font-semibold text-[#111] transition hover:brightness-95">
+                            {fmt(c.payPaypalCta, { amount: due })}
+                          </a>
+                        )}
+                        {pay.paypal.email && <p>{c.payPaypalTo} <strong className="break-all">{pay.paypal.email}</strong></p>}
+                        <p className="text-stone">{fmt(c.payPaypalHint, { ref: pf ?? order.reference })}</p>
+                      </dd>
+                    </div>
+                  )}
+                  {pay.bank && (
+                    <div className="border-t border-line px-4 py-3">
+                      <dt className="flex items-center gap-2 font-semibold"><Landmark className="h-4 w-4 text-wood-600" /> {c.payBank}</dt>
+                      <dd className="mt-1.5 space-y-1 text-sm">
+                        {pay.bank.beneficiary && <p>{c.payBeneficiary} : <strong>{pay.bank.beneficiary}</strong></p>}
+                        {pay.bank.details && <p className="whitespace-pre-line font-mono text-[0.85rem]">{pay.bank.details}</p>}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
                 <p className="mt-3 flex items-start gap-2 text-xs leading-relaxed text-cream/65"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-wood" /> {c.paySecurity}</p>
                 {proformaCard}

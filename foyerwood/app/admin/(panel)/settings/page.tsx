@@ -51,7 +51,12 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
                   <input type="hidden" name="freeNote_fr" value={m.freeDeliveryNote.fr ?? ""} />
                   <input type="hidden" name="freeNote_en" value={m.freeDeliveryNote.en ?? ""} />
                   <div className="space-y-4 rounded-xl bg-cream/60 p-4 ring-1 ring-line">
-                    <p className="text-sm font-semibold text-forest">Facture pro forma</p>
+                    <p className="text-sm font-semibold text-forest">Facture pro forma et moyens de paiement</p>
+                    {m.id === "ca" && (
+                      <Field label="Virement Interac : e-mail ou téléphone (dépôt automatique)" name="interacRecipient" defaultValue={billing[m.id]?.interacRecipient ?? ""} placeholder="paiement@… ou +1 …" />
+                    )}
+                    <Field label="PayPal : adresse e-mail du compte" name="paypalEmail" type="email" defaultValue={billing[m.id]?.paypalEmail ?? ""} />
+                    <Field label="PayPal.Me : votre nom (montant pré-rempli)" name="paypalMe" defaultValue={billing[m.id]?.paypalMe ?? ""} placeholder="ex. foyerwood (pour paypal.me/foyerwood)" />
                     <Field label="Titulaire du compte (bénéficiaire)" name="beneficiary" defaultValue={billing[m.id]?.beneficiary ?? ""} />
                     <TextArea
                       label="Coordonnées bancaires (une par ligne)"

@@ -69,8 +69,8 @@ const TXT = {
     pay: {
       subject: "Commande {ref} confirmée : vous pouvez payer",
       body: "Bonne nouvelle : votre commande {ref} est confirmée et le bois est disponible.",
-      body2: "Montant à régler : {amount}, par virement bancaire, avec la référence {pf}. Les coordonnées bancaires et votre facture pro forma sont sur votre page de commande.",
-      body3: "Merci de nous prévenir une fois le virement effectué : nous lançons alors la livraison.",
+      body2: "Montant à régler : {amount}, avec la référence {pf}. Les moyens de paiement (virement Interac, PayPal ou virement bancaire selon ce qui est proposé) et votre facture pro forma sont sur votre page de commande.",
+      body3: "Merci de nous prévenir une fois le paiement effectué : nous lançons alors la livraison.",
       cta: "Voir ma commande et payer",
     },
     paid: {
@@ -111,8 +111,8 @@ const TXT = {
     pay: {
       subject: "Order {ref} confirmed: you can now pay",
       body: "Good news: your order {ref} is confirmed and the wood is available.",
-      body2: "Amount due: {amount}, by bank transfer, with the reference {pf}. Our bank details and your pro forma invoice are on your order page.",
-      body3: "Please let us know once the transfer is done: we will then schedule the delivery.",
+      body2: "Amount due: {amount}, with the reference {pf}. The payment options (Interac e-Transfer, PayPal or bank transfer, as offered) and your pro forma invoice are on your order page.",
+      body3: "Please let us know once you have paid: we will then schedule the delivery.",
       cta: "View my order and pay",
     },
     paid: {
