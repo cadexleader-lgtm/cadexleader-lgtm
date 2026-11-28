@@ -18,6 +18,7 @@ import { loc, money } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { seasonMessage } from "@/lib/season";
 import { formatMoney } from "@/lib/format";
+import { siteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,13 @@ export async function generateMetadata({ params }: SiteParams): Promise<Metadata
   return {
     title: { default: ctx.t.meta.title, template: "%s · Foyerwood" },
     description: ctx.t.meta.description,
-    openGraph: { siteName: "Foyerwood", locale: ctx.site.locale.replace("-", "_"), type: "website" },
+    openGraph: {
+      siteName: "Foyerwood",
+      locale: ctx.site.locale.replace("-", "_"),
+      type: "website",
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Foyerwood" }],
+    },
+    twitter: { card: "summary_large_image", images: ["/og-image.jpg"] },
   };
 }
 
@@ -52,6 +59,56 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
       sameMarket: siblings.includes(id),
     };
   });
+
+  const base = siteUrl();
+  const phone = ctx.settings.contactPhone?.trim() || null;
+  const email = ctx.settings.contactEmail?.trim() || ctx.company.email || null;
+  const sameAs = Object.values(ctx.social ?? {}).filter((v): v is string => typeof v === "string" && /^https?:\/\//.test(v));
+  const orgJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${base}/#organization`,
+        name: ctx.company.tradeName || "Foyerwood",
+        ...(ctx.company.legalName ? { legalName: ctx.company.legalName } : {}),
+        url: `${base}${site.prefix}`,
+        logo: `${base}/brand/foyerwood-logo.png`,
+        image: `${base}/og-image.jpg`,
+        ...(email ? { email } : {}),
+        ...(phone ? { telephone: phone } : {}),
+        areaServed: { "@type": "Country", name: market.names[site.lang] },
+        ...(phone || email
+          ? {
+              contactPoint: [
+                {
+                  "@type": "ContactPoint",
+                  contactType: "customer service",
+                  ...(phone ? { telephone: phone } : {}),
+                  ...(email ? { email } : {}),
+                  areaServed: site.market.toUpperCase(),
+                  availableLanguage: market.languages.map((l) => (l === "fr" ? "French" : "English")),
+                },
+              ],
+            }
+          : {}),
+        ...(sameAs.length ? { sameAs } : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${base}${site.prefix}#website`,
+        url: `${base}${site.prefix}`,
+        name: "Foyerwood",
+        inLanguage: site.locale,
+        publisher: { "@id": `${base}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${base}${routePath(site, "shop")}?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
 
   const stats = await reviewStats(site.market);
   const rating =
@@ -93,6 +150,8 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
 
   return (
     <CartProvider market={site.market}>
+      {/* Organization + WebSite structured data, read by Google and Bing. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
       <Header
         homeHref={site.prefix}
         shopHref={routePath(site, "shop")}
