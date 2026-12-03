@@ -162,6 +162,14 @@
     qs("[data-phone-sms]", row).href = "sms:" + tel;
     row.hidden = false;
   }
+  // E-mail : affiché seulement s'il est configuré
+  if (CONFIG.email) {
+    const row = qs("[data-email-row]");
+    const link = qs("[data-email-link]", row);
+    link.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Réservation Sensual Luxembourg");
+    link.textContent = CONFIG.email;
+    row.hidden = false;
+  }
   qsa("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 
   // iPhone : Safari ignore parfois l'interdiction de zoom du viewport ; on bloque le pincement ici aussi.
