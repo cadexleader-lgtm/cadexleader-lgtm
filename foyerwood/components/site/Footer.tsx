@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Landmark, Mail, MessageCircle, Phone, Clock } from "lucide-react";
 import { Logo } from "@/components/art/Logo";
-import { Instagram, Facebook, Linkedin, Youtube } from "@/components/art/SocialIcons";
+import { Instagram, Facebook, Linkedin, Youtube, Tiktok } from "@/components/art/SocialIcons";
 import { NewsletterForm } from "./NewsletterForm";
 import type { SiteContext } from "@/lib/site-context";
 import type { Article } from "@/lib/data/blog";
@@ -36,7 +36,7 @@ function TornEdge() {
 }
 
 export function Footer({ ctx, articles = [] }: { ctx: SiteContext; articles?: Article[] }) {
-  const { site, t, settings, social, market, categories } = ctx;
+  const { site, t, settings, social, market, categories, company } = ctx;
   const wa = whatsappLink(settings.whatsappNumber);
   const hours = loc(settings.businessHours, site.lang);
   const socials = [
@@ -44,6 +44,7 @@ export function Footer({ ctx, articles = [] }: { ctx: SiteContext; articles?: Ar
     { href: social.facebook, Icon: Facebook, label: "Facebook" },
     { href: social.linkedin, Icon: Linkedin, label: "LinkedIn" },
     { href: social.youtube, Icon: Youtube, label: "YouTube" },
+    { href: social.tiktok, Icon: Tiktok, label: "TikTok" },
   ].filter((s) => s.href);
   const heading = "mb-5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-wood";
   const list = "space-y-2.5 text-[0.92rem] text-cream/70";
@@ -188,9 +189,30 @@ export function Footer({ ctx, articles = [] }: { ctx: SiteContext; articles?: Ar
 
         <div className="border-t border-cream/10">
           <div className="container-page flex flex-col gap-4 py-5 text-sm text-cream/55 md:flex-row md:items-center md:justify-between">
-            <p>
-              {fmt(t.footer.rights, { year: new Date().getFullYear() })} · {market.flag} {fmt(t.footer.market, { country: market.names[site.lang], currency: market.currency })}
-            </p>
+            <div className="space-y-1">
+              <p>
+                {fmt(t.footer.rights, { year: new Date().getFullYear() })} · {market.flag} {fmt(t.footer.market, { country: market.names[site.lang], currency: market.currency })}
+              </p>
+              {(company.legalName?.trim() || company.supplierName?.trim()) && (
+                <p className="text-[0.8rem] text-cream/45">
+                  {company.legalName?.trim() && (
+                    <>
+                      {site.lang === "fr" ? "Vendeur" : "Seller"} : {company.legalName.trim()}
+                      {company.registration?.trim() ? ` (${company.registration.trim()})` : ""}
+                      {company.address?.trim() ? ` · ${company.address.trim()}` : ""}
+                    </>
+                  )}
+                  {company.legalName?.trim() && company.supplierName?.trim() ? " · " : ""}
+                  {company.supplierName?.trim() && (
+                    <>{site.lang === "fr" ? "Bois fourni et livré par notre partenaire" : "Wood supplied and delivered by our partner"} {company.supplierName.trim()}</>
+                  )}
+                  {" · "}
+                  <Link href={legalPath(site, "notice")} className="underline underline-offset-2 hover:text-cream">
+                    {legalLabel("notice", site.lang)}
+                  </Link>
+                </p>
+              )}
+            </div>
             {socials.length > 0 && (
               <div className="flex items-center gap-2">
                 <span className="sr-only">{t.footer.follow}</span>

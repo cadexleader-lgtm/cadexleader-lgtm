@@ -1,5 +1,6 @@
 import { LogoMark } from "@/components/art/Logo";
 import { AMBIANCE } from "@/lib/illustrations";
+import { hasAnyPayment, paymentMethods } from "@/lib/payment";
 import type { Order, OrderItem, Quotation } from "@/lib/data/orders";
 import type { BillingSettings, CompanySettings, MarketSettings } from "@/lib/data/settings";
 import { MARKETS } from "@/lib/markets";
@@ -30,7 +31,11 @@ const TXT = {
     taxes: "Taxes",
     taxesIncluded: "Incluses dans les prix",
     toPay: "Total à payer",
-    payTitle: "Règlement par virement bancaire",
+    payTitle: "Modes de règlement",
+    interac: "Virement Interac à",
+    interacMsg: "message : {ref}",
+    paypal: "PayPal (biens et services, paiement immédiat)",
+    bank: "Virement bancaire",
     payBefore: "À régler avant le {date}",
     beneficiary: "Bénéficiaire",
     reference: "Référence à indiquer",
@@ -39,7 +44,7 @@ const TXT = {
     notes: "Remarques",
     legalTitle: "Informations importantes",
     l1: "Ce document est une facture pro forma : il ne constitue pas une facture. La facture définitive vous est remise après réception du paiement.",
-    l2: "Votre commande est confirmée uniquement après réception et vérification de votre virement. Les quantités et le prix sont garantis jusqu'à la date de validité indiquée.",
+    l2: "Votre commande est confirmée uniquement après réception et vérification de votre paiement. Les quantités et le prix sont garantis jusqu'à la date de validité indiquée.",
     l3: "Sécurité : nous ne vous demanderons jamais de payer par un autre moyen ni sur un autre compte que celui indiqué ci-dessus. En cas de doute, contactez-nous avant tout paiement.",
     withdrawal: "Vous disposez d'un délai de rétractation de 14 jours à compter de la livraison, dans les conditions prévues par nos conditions générales de vente.",
     mediator: "Médiation de la consommation : {m}",
@@ -71,7 +76,11 @@ const TXT = {
     taxes: "Taxes",
     taxesIncluded: "Included in prices",
     toPay: "Total due",
-    payTitle: "Payment by bank transfer",
+    payTitle: "Payment options",
+    interac: "Interac e-Transfer to",
+    interacMsg: "message: {ref}",
+    paypal: "PayPal (goods and services, instant payment)",
+    bank: "Bank transfer",
     payBefore: "To be paid before {date}",
     beneficiary: "Account holder",
     reference: "Payment reference",
@@ -80,7 +89,7 @@ const TXT = {
     notes: "Notes",
     legalTitle: "Important information",
     l1: "This is a pro forma invoice: it is not a tax invoice. The final invoice is issued once payment has been received.",
-    l2: "Your order is confirmed only once your bank transfer has been received and verified. Quantities and prices are guaranteed until the validity date shown.",
+    l2: "Your order is confirmed only once your payment has been received and verified. Quantities and prices are guaranteed until the validity date shown.",
     l3: "Security: we will never ask you to pay by any other means or into any account other than the one shown above. If in doubt, contact us before paying.",
     withdrawal: "",
     mediator: "Consumer mediation: {m}",
@@ -129,6 +138,7 @@ export function ProformaDocument({
   const discount = order.discountCents ?? 0;
   const adjustment = quotation.amountCents - (linesTotal - discount);
   const total = quotation.amountCents + quotation.deliveryCents + quotation.taxCents;
+  const pay = paymentMethods(billing ?? undefined, total, quotation.currency);
   const sellerName = company.legalName || company.tradeName || "Foyerwood";
   const contactEmail = market.contactEmail || company.email;
 
@@ -233,10 +243,27 @@ export function ProformaDocument({
           <div className="bg-wood-100/50 p-5 print:p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-wood-600">{t.payTitle}</p>
             {quotation.validUntil && <p className="mt-1 font-semibold text-forest">{fill(t.payBefore, { date: date(quotation.validUntil) })}</p>}
-            {billing?.beneficiary || billing?.bankDetails ? (
-              <dl className="mt-3 space-y-1">
-                {billing.beneficiary && <div><dt className="inline text-stone">{t.beneficiary} : </dt><dd className="inline font-medium">{billing.beneficiary}</dd></div>}
-                {billing.bankDetails && <dd className="whitespace-pre-line font-mono text-[12px]">{billing.bankDetails}</dd>}
+            {hasAnyPayment(pay) ? (
+              <dl className="mt-3 space-y-2.5 print:space-y-1.5">
+                {pay.interac && (
+                  <div>
+                    <dt className="font-semibold text-forest">{t.interac} <span className="break-all font-mono text-[12px]">{pay.interac}</span></dt>
+                    <dd className="text-stone">{fill(t.interacMsg, { ref: quotation.number })}</dd>
+                  </div>
+                )}
+                {pay.paypal && (
+                  <div>
+                    <dt className="font-semibold text-forest">{t.paypal}</dt>
+                    <dd className="break-all font-mono text-[12px]">{[pay.paypal.email, pay.paypal.link].filter(Boolean).join(" · ")}</dd>
+                  </div>
+                )}
+                {pay.bank && (
+                  <div>
+                    <dt className="font-semibold text-forest">{t.bank}</dt>
+                    {pay.bank.beneficiary && <dd><span className="text-stone">{t.beneficiary} : </span><span className="font-medium">{pay.bank.beneficiary}</span></dd>}
+                    {pay.bank.details && <dd className="whitespace-pre-line font-mono text-[12px]">{pay.bank.details}</dd>}
+                  </div>
+                )}
               </dl>
             ) : (
               <p className="mt-3 text-stone">{t.bankMissing}</p>

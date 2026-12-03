@@ -51,7 +51,12 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
                   <input type="hidden" name="freeNote_fr" value={m.freeDeliveryNote.fr ?? ""} />
                   <input type="hidden" name="freeNote_en" value={m.freeDeliveryNote.en ?? ""} />
                   <div className="space-y-4 rounded-xl bg-cream/60 p-4 ring-1 ring-line">
-                    <p className="text-sm font-semibold text-forest">Facture pro forma</p>
+                    <p className="text-sm font-semibold text-forest">Facture pro forma et moyens de paiement</p>
+                    {m.id === "ca" && (
+                      <Field label="Virement Interac : e-mail ou téléphone (dépôt automatique)" name="interacRecipient" defaultValue={billing[m.id]?.interacRecipient ?? ""} placeholder="paiement@… ou +1 …" />
+                    )}
+                    <Field label="PayPal : adresse e-mail du compte" name="paypalEmail" type="email" defaultValue={billing[m.id]?.paypalEmail ?? ""} />
+                    <Field label="PayPal.Me : votre nom (montant pré-rempli)" name="paypalMe" defaultValue={billing[m.id]?.paypalMe ?? ""} placeholder="ex. foyerwood (pour paypal.me/foyerwood)" />
                     <Field label="Titulaire du compte (bénéficiaire)" name="beneficiary" defaultValue={billing[m.id]?.beneficiary ?? ""} />
                     <TextArea
                       label="Coordonnées bancaires (une par ligne)"
@@ -109,13 +114,21 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
               <Field label="Hébergeur" name="host" defaultValue={company.host} />
               <TextArea label="Médiateur de la consommation (France)" name="mediator" rows={2} defaultValue={company.mediator} className="md:col-span-2 xl:col-span-3" />
             </div>
+            <p className="mb-1 mt-6 text-sm font-semibold text-forest">Fournisseur partenaire</p>
+            <p className="mb-3 text-xs text-stone">L&apos;entreprise qui fournit, prépare et livre le bois. Une fois renseignée, elle est nommée dans les mentions légales et les CGV (« livraison assurée par… »). Laissez vide tant que ce n&apos;est pas confirmé.</p>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <Field label="Dénomination légale" name="supplierName" defaultValue={company.supplierName} />
+              <Field label="Immatriculation (NEQ, n° d'entreprise…)" name="supplierRegistration" defaultValue={company.supplierRegistration} />
+              <Field label="Adresse" name="supplierAddress" defaultValue={company.supplierAddress} />
+              <Field label="Site web" name="supplierWebsite" defaultValue={company.supplierWebsite} placeholder="https://…" />
+            </div>
             <p className="mb-3 mt-6 text-sm font-semibold text-forest">Réseaux sociaux (affichés dans le pied de page si renseignés)</p>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Field label="Instagram" name="instagram" defaultValue={social.instagram} placeholder="https://instagram.com/…" />
               <Field label="Facebook" name="facebook" defaultValue={social.facebook} placeholder="https://facebook.com/…" />
               <Field label="LinkedIn" name="linkedin" defaultValue={social.linkedin} />
               <Field label="YouTube" name="youtube" defaultValue={social.youtube} />
-              <input type="hidden" name="tiktok" value={social.tiktok} />
+              <Field label="TikTok" name="tiktok" defaultValue={social.tiktok} placeholder="https://tiktok.com/@…" />
             </div>
             <div className="mt-5"><SubmitButton>Enregistrer</SubmitButton></div>
           </Panel>

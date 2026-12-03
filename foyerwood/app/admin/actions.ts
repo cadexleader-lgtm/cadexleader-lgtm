@@ -628,6 +628,9 @@ export async function saveMarketSettingsAction(fd: FormData) {
       bankDetails: String(fd.get("bankDetails") ?? "").trim(),
       taxMention: String(fd.get("taxMention") ?? "").trim(),
       validityDays: Math.min(90, Math.max(1, intOr(fd, "validityDays", 14))),
+      interacRecipient: s(fd, "interacRecipient"),
+      paypalEmail: s(fd, "paypalEmail"),
+      paypalMe: s(fd, "paypalMe"),
     },
   });
   redirect(`/admin/settings?ok=${encodeURIComponent(`Réglages ${MARKETS[id as MarketId].names.fr} enregistrés.`)}#market-${id}`);
@@ -645,6 +648,10 @@ export async function saveCompanyAction(fd: FormData) {
     host: s(fd, "host"),
     mediator: s(fd, "mediator"),
     email: s(fd, "email"),
+    supplierName: s(fd, "supplierName"),
+    supplierRegistration: s(fd, "supplierRegistration"),
+    supplierAddress: s(fd, "supplierAddress"),
+    supplierWebsite: s(fd, "supplierWebsite"),
   });
   await setSetting("social", {
     instagram: s(fd, "instagram"),

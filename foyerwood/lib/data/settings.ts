@@ -56,6 +56,11 @@ export interface CompanySettings {
   host: string;
   mediator: string;
   email: string;
+  /** Partner supplier who provides, prepares and delivers the wood (shown in the legal pages). */
+  supplierName: string;
+  supplierRegistration: string;
+  supplierAddress: string;
+  supplierWebsite: string;
 }
 
 /** Pro forma invoice details, per market. */
@@ -68,6 +73,12 @@ export interface BillingSettings {
   taxMention: string;
   /** Default validity of a pro forma, in days. */
   validityDays: number;
+  /** Interac e-Transfer recipient (e-mail or phone registered for autodeposit), Canada. */
+  interacRecipient?: string;
+  /** PayPal account e-mail. */
+  paypalEmail?: string;
+  /** PayPal.Me name, used to pre-fill the amount (paypal.me/<name>/<amount>). */
+  paypalMe?: string;
 }
 
 export interface SocialSettings {
@@ -89,6 +100,10 @@ const DEFAULTS = {
     host: "",
     mediator: "",
     email: "",
+    supplierName: "",
+    supplierRegistration: "",
+    supplierAddress: "",
+    supplierWebsite: "",
   } as CompanySettings,
   social: { instagram: "", facebook: "", linkedin: "", youtube: "", tiktok: "" } as SocialSettings,
   billing: {
