@@ -69,7 +69,27 @@ C'est Christopher qui crée les comptes, avec son propre email et son propre num
 - **un lien vers le site officiel** dans la bio ;
 - **aucune localisation** quand le champ est facultatif.
 
-Plateformes par ordre d'importance : LinkedIn, Instagram, Facebook (page publique), X, puis éventuellement YouTube, Medium et Crunchbase.
+### Plateformes, par ordre d'importance
+
+**Semaine 1 : l'essentiel**
+- [ ] **LinkedIn** : son profil, plus une page pour Masiree Hotel et une pour Dibba Velocity Motors.
+- [ ] **Instagram** : un compte professionnel.
+- [ ] **Facebook** : une page publique « Entrepreneur », en plus de son compte personnel.
+- [ ] **X** (anciennement Twitter).
+- [ ] **YouTube** : une chaîne à son nom, avec au moins une courte vidéo de présentation. Google affiche souvent les vidéos dans les résultats.
+- [ ] **Crunchbase** : une fiche pour lui et une pour chacune de ses entreprises. Google s'en sert beaucoup pour reconnaître les entrepreneurs.
+
+**Semaines 2 et 3 : en complément**
+- [ ] **About.me** : une page de profil.
+- [ ] **Medium** : un ou deux articles signés de son nom, par exemple sur sa vision de l'entrepreneuriat.
+- [ ] **Gravatar** : un profil public.
+- [ ] **Pinterest** : son compte existant, avec son vrai nom, sa photo et le lien vers le site.
+- [ ] **Quora** : un profil.
+- [ ] **Wellfound** et **F6S** : des profils de fondateur et d'investisseur.
+
+**Plus tard, seulement avec de vrais articles**
+- [ ] **Interviews, articles de presse, podcasts** : ce sont eux qui déclenchent le plus l'encadré Google avec sa photo.
+- [ ] **Wikidata et Wikipedia** : pas maintenant. Ces sites exigent des sources indépendantes, comme des articles de presse. Une fiche créée sans ces sources est supprimée.
 
 ### Ensuite, relier les profils au site
 1. Dans `index.html` et `en/index.html`, décommenter le bloc `socials` (section Contact) et y mettre les vraies adresses.
