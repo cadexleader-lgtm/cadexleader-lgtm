@@ -656,6 +656,7 @@ export async function saveCompanyAction(fd: FormData) {
     supplierWebsite: s(fd, "supplierWebsite"),
     googleReviewUrl: /^https?:\/\//.test(s(fd, "googleReviewUrl")) ? s(fd, "googleReviewUrl") : "",
   });
+  await setSetting("tracking", { metaPixelId: s(fd, "metaPixelId").replace(/\D/g, "") });
   await setSetting("social", {
     instagram: s(fd, "instagram"),
     facebook: s(fd, "facebook"),

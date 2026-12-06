@@ -23,6 +23,7 @@ async function build(id: string, doc: string) {
     freeFrom: freeThresholdCents ? money(site, freeThresholdCents, market.currency) : null,
     missing: t.legal.toComplete,
     beneficiary: (await getSetting("billing"))[site.market]?.beneficiary ?? null,
+    pricesIncludeTax: settings.pricesIncludeTax,
   });
   return { ctx, content, doc };
 }

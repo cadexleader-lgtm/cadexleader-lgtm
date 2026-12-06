@@ -47,6 +47,8 @@ export const en: Dict = {
     seeAll: "See all",
     addToPreorder: "Add to my pre-order",
     addShort: "Add",
+    taxesIncluded: "taxes included",
+    beforeTaxes: "before tax",
     added: "Added to your pre-order",
     viewPreorder: "View my pre-order",
     minQty: "Minimum {n} {unit}",
@@ -352,6 +354,13 @@ export const en: Dict = {
       stay: "Continue shopping",
     },
     sticky: "Add",
+  },
+  cookies: {
+    text: "We would like to use advertising cookies (Meta) to measure how well our ads work. They stay off unless you accept them.",
+    accept: "Accept",
+    refuse: "Decline",
+    more: "Learn more",
+    manage: "Manage cookies",
   },
   offers: {
     title: "Current offers",

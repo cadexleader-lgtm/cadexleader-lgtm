@@ -1,5 +1,7 @@
 "use client";
 
+import { trackMeta } from "@/components/tracking/MetaPixel";
+
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Landmark, Loader2, MapPin, MessageCircle, ShieldCheck, Trash2, Truck } from "lucide-react";
@@ -74,6 +76,14 @@ export function PreorderClient(p: Props) {
     p.promotions,
     lines.map((l) => ({ priceCents: l.product.priceCents, qty: l.qty, categoryId: l.product.categoryId })),
   );
+  // Meta "InitiateCheckout" once the pre-order page shows products (Pixel active only with consent).
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !cart.ready || lines.length === 0) return;
+    checkoutTracked.current = true;
+    trackMeta("InitiateCheckout", { num_items: lines.length });
+  }, [cart.ready, lines.length]);
+
   // Launch offer, applied the same way on the server when the pre-order is sent.
   const launchCords = p.launch ? lines.filter((l) => l.product.unit === "face_cord").reduce((n, l) => n + l.qty, 0) : 0;
   const launchCents = p.launch ? launchCords * p.launch.centsPerCord : 0;

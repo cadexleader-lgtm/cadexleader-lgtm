@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { trackMeta } from "@/components/tracking/MetaPixel";
 
 export interface CartLine {
   id: string;
@@ -88,6 +89,7 @@ export function CartProvider({ market, children }: { market: string; children: R
       return [...prev, { id, qty: q }];
     });
     if (opts?.calculationId) setCalculationId(opts.calculationId);
+    trackMeta("AddToCart", { content_ids: [id], content_type: "product" });
     setLastAdded({ id, qty: q, at: Date.now(), origin: opts?.origin });
   }, []);
 

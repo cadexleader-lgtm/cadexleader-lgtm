@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check, CheckCircle2, FileText, Landmark, Mail, MapPin, MessageCircle, Phone, Route, ShieldCheck, Smartphone, Wallet } from "lucide-react";
 import { whatsappLink } from "@/lib/whatsapp";
 import { ClearCartOnMount, WhatsappOptIn } from "@/components/cart/ConfirmationClient";
+import { TrackOnce } from "@/components/tracking/MetaPixel";
 import { ButtonLink, btn } from "@/components/ui";
 import { loadSite } from "@/lib/site-context";
 import { getActiveQuotation, getOrderForCustomer, quotationTotal } from "@/lib/data/orders";
@@ -144,6 +145,8 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
 
   return (
     <>
+      {/* Meta "Lead": one pre-order sent (only counted with the visitor's consent, once per order). */}
+      {stage === "received" && <TrackOnce id={order.reference} event="Lead" params={{ value: Math.round(dueCents) / 100, currency: order.currency }} />}
       {/* Only right after ordering: a later visit (link in an e-mail) must not empty a new cart. */}
       {stage === "received" && Date.now() - new Date(order.createdAt).getTime() < 2 * 3600_000 && <ClearCartOnMount reference={order.reference} />}
       <section className="relative isolate overflow-hidden bg-forest-950 text-cream">

@@ -8,6 +8,7 @@ import type { Article } from "@/lib/data/blog";
 import { blogPath, categoryPath, legalPath, routePath, type LegalDoc } from "@/lib/sites";
 import { fmt, loc } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
+import { ManageCookiesLink } from "@/components/tracking/MetaPixel";
 
 const LEGAL_LABELS: Record<LegalDoc, { fr: string; en: string }> = {
   terms: { fr: "Conditions générales de vente", en: "Terms of sale" },
@@ -139,6 +140,9 @@ export function Footer({ ctx, articles = [] }: { ctx: SiteContext; articles?: Ar
                   </Link>
                 </li>
               ))}
+              <li>
+                <ManageCookiesLink label={t.cookies.manage} className={`${bullet} text-left`} />
+              </li>
             </ul>
           </div>
 

@@ -19,6 +19,7 @@ export function ProductCard({
   currency,
   formatLabel,
   priority,
+  taxLabel,
 }: {
   p: PublicProduct;
   site: Site;
@@ -26,6 +27,8 @@ export function ProductCard({
   currency: Currency;
   formatLabel: string;
   priority?: boolean;
+  /** "taxes incluses" / "avant taxes", shown under the price. */
+  taxLabel?: string;
 }) {
   const href = productPath(site, p.slug);
   const orderable = canOrder(p.availability);
@@ -65,7 +68,7 @@ export function ProductCard({
               {p.compareAtCents && p.compareAtCents > p.priceCents && (
                 <span className="ml-1.5 text-[0.8rem] text-stone line-through sm:ml-2 sm:text-sm">{money(site, p.compareAtCents, currency)}</span>
               )}
-              <span className="mt-1 block text-[0.75rem] text-stone">{fmt(t.common.perUnit, { unit: p.unitLabel }).replace(/^\/\s*/, "/ ")}</span>
+              <span className="mt-1 block text-[0.75rem] text-stone">{fmt(t.common.perUnit, { unit: p.unitLabel }).replace(/^\/\s*/, "/ ")}{taxLabel ? ` · ${taxLabel}` : ""}</span>
             </p>
             <p className="text-[0.68rem] leading-tight text-stone sm:text-right sm:text-[0.72rem]">{fmt(t.common.minQty, { n: p.minQty, unit: p.minQty > 1 ? p.unitLabelPlural : p.unitLabel })}</p>
           </div>

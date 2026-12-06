@@ -314,7 +314,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="mb-6 text-3xl text-forest">{t.product.otherPackagings}</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
               {sameSpecies.slice(0, 5).map((r) => (
-                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} />
+                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} taxLabel={settings.pricesIncludeTax ? t.common.taxesIncluded : t.common.beforeTaxes} />
               ))}
             </div>
           </section>
@@ -324,7 +324,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="mb-6 text-3xl text-forest">{t.product.otherSpecies}</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
               {samePackaging.slice(0, 5).map((r) => (
-                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} />
+                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} taxLabel={settings.pricesIncludeTax ? t.common.taxesIncluded : t.common.beforeTaxes} />
               ))}
             </div>
           </section>
@@ -334,7 +334,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 className="mb-6 text-3xl text-forest">{t.product.related}</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((r) => (
-                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} />
+                <ProductCard key={r.id} p={toPublicProduct(r, lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(r, t, lang)} taxLabel={settings.pricesIncludeTax ? t.common.taxesIncluded : t.common.beforeTaxes} />
               ))}
             </div>
           </section>

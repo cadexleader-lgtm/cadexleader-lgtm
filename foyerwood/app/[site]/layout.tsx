@@ -10,8 +10,10 @@ import { listProducts, toPublicProduct } from "@/lib/data/products";
 import { reviewStats } from "@/lib/data/reviews";
 import { resolvePromotions } from "@/lib/data/promotions";
 import { launchStatus } from "@/lib/data/launch";
+import { MetaPixel } from "@/components/tracking/MetaPixel";
+import { getSetting } from "@/lib/data/settings";
 import { loadSite, type SiteParams } from "@/lib/site-context";
-import { SITES, blogPath, categoryPath, productPath, routePath, siblingSites } from "@/lib/sites";
+import { SITES, blogPath, categoryPath, legalPath, productPath, routePath, siblingSites } from "@/lib/sites";
 import { MARKETS } from "@/lib/markets";
 import { ACTIVE_SITE_IDS } from "@/lib/launch";
 import { getDict } from "@/lib/i18n";
@@ -144,7 +146,7 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
   const fm = (c: number) => money(site, c, market.currency);
   const firstTier = promotions.enabled ? promotions.tiers[0] : undefined;
   const firstGift = promotions.enabled ? promotions.gifts[0] : undefined;
-  const launch = await launchStatus(site.market);
+  const [launch, tracking] = await Promise.all([launchStatus(site.market), getSetting("tracking")]);
   const promoBar = [
     ...(launch.active ? [t.offers.bar.replace("{amount}", fm(launch.centsPerCord)).replace("{left}", String(launch.remaining))] : []),
     ...(firstGift ? [t.promo.barGift.replace("{amount}", fm(firstGift.minCents)).replace("{gift}", firstGift.name)] : []),
@@ -246,6 +248,11 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
         hideOn={[routePath(site, "preorder")]}
         preorderHref={routePath(site, "preorder")}
         labels={t.marketing.exit}
+      />
+      <MetaPixel
+        pixelId={tracking.metaPixelId || null}
+        privacyHref={legalPath(site, "privacy")}
+        labels={{ text: t.cookies.text, accept: t.cookies.accept, refuse: t.cookies.refuse, more: t.cookies.more }}
       />
     </CartProvider>
   );

@@ -14,6 +14,7 @@ import { mailConfigured, mailFromAddress } from "@/lib/mailer";
 
 export default async function SettingsPage({ searchParams }: SearchProps) {
   const sp = await searchParams;
+  const tracking = await getSetting("tracking");
   const [markets, company, social, categories, users, me, billing] = await Promise.all([
     listMarketSettings(),
     getSetting("company"),
@@ -130,6 +131,11 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
               <Field label="LinkedIn" name="linkedin" defaultValue={social.linkedin} />
               <Field label="YouTube" name="youtube" defaultValue={social.youtube} />
               <Field label="TikTok" name="tiktok" defaultValue={social.tiktok} placeholder="https://tiktok.com/@…" />
+            </div>
+            <p className="mb-1 mt-6 text-sm font-semibold text-forest">Suivi publicitaire</p>
+            <p className="mb-3 text-xs text-stone">Le Pixel Meta ne se charge qu&apos;après l&apos;accord du visiteur (bannière cookies). Il mesure les visites, les ajouts au panier et les précommandes envoyées.</p>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <Field label="ID du Pixel Meta" name="metaPixelId" defaultValue={tracking.metaPixelId} placeholder="ex. 1109987075350865" />
             </div>
             <div className="mt-5"><SubmitButton>Enregistrer</SubmitButton></div>
           </Panel>

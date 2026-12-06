@@ -13,6 +13,8 @@ export interface LegalCtx {
   whatsapp: string | null;
   freeFrom: string | null;
   missing: string;
+  /** Prices shown include taxes (market setting). */
+  pricesIncludeTax?: boolean;
   /** Account holder receiving the transfers (pro forma), if set. */
   beneficiary?: string | null;
 }
@@ -60,7 +62,7 @@ const consumerLawEn: Record<MarketId, string> = {
 };
 
 const FR: Record<LegalDoc, (a: Args) => { title: string; body: string }> = {
-  terms: ({ market, name, contact, co }) => ({
+  terms: ({ market, name, contact, co, c }) => ({
     title: "Conditions générales de vente",
     body: `## 1. Objet
 
@@ -76,7 +78,7 @@ Chaque fiche produit précise l'essence, l'humidité visée, la longueur des bû
 
 ## 4. Prix
 
-Les prix sont indiqués en ${market === "fr" ? "euros, toutes taxes comprises (TVA à 10 % sur les combustibles bois, 20 % sur les accessoires)" : market === "ca" ? "dollars canadiens, avant taxes (TPS/TVH et TVQ selon la province)" : "dollars américains, hors taxe de vente (selon l'État)"}. Le prix applicable est celui de la facture pro forma, valable pendant la durée qui y est indiquée.
+Les prix sont indiqués en ${market === "fr" ? "euros, toutes taxes comprises (TVA à 10 % sur les combustibles bois, 20 % sur les accessoires)" : market === "ca" ? (c.pricesIncludeTax ? "dollars canadiens, taxes incluses" : "dollars canadiens, avant taxes (TPS/TVH et TVQ selon la province)") : "dollars américains, hors taxe de vente (selon l'État)"}. Le prix applicable est celui de la facture pro forma, valable pendant la durée qui y est indiquée.
 
 ## 5. Paiement
 
@@ -140,7 +142,9 @@ Nous ne vendons jamais vos données.${market === "fr" ? " Lorsque des données s
 
 ## Cookies et stockage local
 
-Le site n'utilise **aucun cookie publicitaire ni de mesure d'audience tiers**. Il enregistre uniquement votre choix de pays (cookie technique) et le contenu de votre précommande dans votre navigateur (stockage local).
+Le site enregistre votre choix de pays (cookie technique) et le contenu de votre précommande dans votre navigateur (stockage local), nécessaires à son fonctionnement.
+
+**Cookies publicitaires (Meta) : désactivés par défaut.** Si vous cliquez sur « Accepter » dans la bannière, nous utilisons le Pixel de Meta Platforms (Facebook, Instagram) pour mesurer l'efficacité de nos publicités : pages vues, ajouts au panier et précommandes envoyées. Meta peut associer ces informations à votre compte Facebook ou Instagram et les traiter hors du Canada. Si vous refusez, rien n'est chargé. Vous pouvez changer d'avis à tout moment avec le lien « Gérer les cookies » en bas de chaque page.
 
 ## Vos droits
 
@@ -266,7 +270,7 @@ Un bon allumage (par le haut), un bois sec et un appareil performant réduisent 
 };
 
 const EN: Record<LegalDoc, (a: Args) => { title: string; body: string }> = {
-  terms: ({ market, name, contact, co }) => ({
+  terms: ({ market, name, contact, co, c }) => ({
     title: "Terms of sale",
     body: `## 1. Purpose
 
@@ -282,7 +286,7 @@ Each product page states the species, target moisture, log length, unit of sale 
 
 ## 4. Prices
 
-Prices are shown in ${market === "ca" ? "Canadian dollars, before tax (GST/HST and QST depending on the province)" : market === "us" ? "U.S. dollars, excluding sales tax (depending on the state)" : "euros, including VAT"}. The applicable price is the one on the pro forma invoice, valid for the period stated on it.
+Prices are shown in ${market === "ca" ? (c.pricesIncludeTax ? "Canadian dollars, taxes included" : "Canadian dollars, before tax (GST/HST and QST depending on the province)") : market === "us" ? "U.S. dollars, excluding sales tax (depending on the state)" : "euros, including VAT"}. The applicable price is the one on the pro forma invoice, valid for the period stated on it.
 
 ## 5. Payment
 
@@ -346,7 +350,9 @@ We never sell your data.
 
 ## Cookies and local storage
 
-The site uses **no advertising or third-party analytics cookies**. It only stores your country choice (technical cookie) and your pre-order content in your browser (local storage).
+The site stores your country choice (technical cookie) and your pre-order content in your browser (local storage), which it needs to work.
+
+**Advertising cookies (Meta): off by default.** If you click "Accept" in the banner, we use the Meta Platforms Pixel (Facebook, Instagram) to measure how well our ads work: pages viewed, items added to the cart and pre-orders sent. Meta may link this information to your Facebook or Instagram account and process it outside Canada. If you decline, nothing is loaded. You can change your mind at any time with the "Manage cookies" link at the bottom of every page.
 
 ## Your rights
 
