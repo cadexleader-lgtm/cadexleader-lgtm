@@ -108,7 +108,7 @@ const SPECS: Record<MarketId, Record<CatalogPackaging, PackSpec>> = {
     box: { unit: "box", min: 4, lengthCm: 25, moisture: 15, volumeM3: 0.05, weightKg: 18, packing: "stacked", base: 1690 },
   },
   ca: {
-    bulk: { unit: "face_cord", min: 2, lengthCm: 40.64, moisture: 22, packing: "stacked", base: 13500 },
+    bulk: { unit: "face_cord", min: 1, lengthCm: 40.64, moisture: 22, packing: "stacked", base: 13500 },
     pallet: { unit: "pallet", min: 1, lengthCm: 40.64, moisture: 20, volumeM3: 64 * FT3, packing: "stacked", base: 31900 },
     big_bag: { unit: "big_bag", min: 1, lengthCm: 40.64, moisture: 20, volumeM3: 1.0, packing: "loose", base: 23900 },
     net_bag: { unit: "net_bag", min: 10, lengthCm: 30, moisture: 16, volumeM3: 0.75 * FT3, weightKg: 9, packing: "loose", base: 1099 },

@@ -43,3 +43,19 @@ describe("delivery zones", () => {
     expect(evaluateDelivery("ca", "H2X 1Y4", [zone], [{ productId: "p1", supplierId: "other" }]).ok).toBe(false);
   });
 });
+
+describe("delivery zones limited to some postal prefixes", () => {
+  const zone: DeliveryZone = {
+    id: "z2", marketId: "ca", supplierId: null, name: "Grand Montréal", regionCodes: ["QC"], excludedPostalPrefixes: [],
+    includedPostalPrefixes: ["H", "J4", "J5T"], excludedProductIds: [], freeDelivery: true, freeDeliveryMinCents: 0,
+    leadTimeDaysMin: 3, leadTimeDaysMax: 7, remoteAreaNote: {}, active: true,
+  };
+  it("serves Montreal, Longueuil and Lavaltrie", () => {
+    for (const pc of ["H2X 1Y4", "H7N 1A1", "J4K 1A1", "J5T 2A1"]) expect(evaluateDelivery("ca", pc, [zone]).ok).toBe(true);
+  });
+  it("refuses Quebec City", () => {
+    const r = evaluateDelivery("ca", "G1R 4P5", [zone]);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe("postal_excluded");
+  });
+});

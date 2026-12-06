@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, BadgeCheck, Headset, Landmark, Star, Truck } from "lucide-react";
 import { ProductCard } from "@/components/site/ProductCard";
+import { OffersStrip } from "@/components/site/OffersStrip";
+import { resolvePromotions } from "@/lib/data/promotions";
+import { launchStatus } from "@/lib/data/launch";
 import { HeroSlider, type Slide } from "@/components/site/HeroSlider";
 import { emphasize } from "@/lib/emphasize";
 import { ButtonLink, SectionHeading } from "@/components/ui";
@@ -44,7 +47,13 @@ export default async function HomePage({ params }: SiteParams) {
   const { site: id } = await params;
   const ctx = await loadSite(id);
   const { site, t, market } = ctx;
-  const [products, reviews, stats] = await Promise.all([listProducts(site.market, site.lang), listApprovedReviews(site.market, 3), reviewStats(site.market)]);
+  const [products, reviews, stats, promos, launch] = await Promise.all([
+    listProducts(site.market, site.lang),
+    listApprovedReviews(site.market, 3),
+    reviewStats(site.market),
+    resolvePromotions(site.market, site.lang),
+    launchStatus(site.market),
+  ]);
 
   // Products that already have a real photo come first in the showcases.
   const photoFirst = (list: Product[]) => [...list.filter((p) => p.images.length > 0), ...list.filter((p) => p.images.length === 0)];
@@ -105,6 +114,7 @@ export default async function HomePage({ params }: SiteParams) {
             {t.home.allProducts}
           </Link>
         </div>
+        <OffersStrip promos={promos} launch={launch} t={t} currency={market.currency} locale={site.locale} className="mt-5" />
         {shopCategories.length > 0 && (
           <nav aria-label={t.nav.categories} className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
             {shopCategories.map((c) => (

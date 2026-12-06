@@ -12,6 +12,7 @@ import { availabilityOf, canOrder, getProductsByIds, listProducts, productEnergy
 import { checkDelivery, evaluateDelivery, listZones } from "@/lib/data/zones";
 import { createPreorder, findOrderForTracking, setOrderWhatsapp } from "@/lib/data/orders";
 import { getSetting } from "@/lib/data/settings";
+import { LAUNCH_LINE_PREFIX, launchStatus } from "@/lib/data/launch";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { emailCustomerStage, emailShopNewOrder } from "@/lib/notify";
@@ -292,6 +293,22 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       message: `${e.delivery} ${t.preorder.delivery.reasons[delivery.reason ?? "region_not_served"]}`,
       fieldErrors: { postalCode: t.preorder.delivery.reasons[delivery.reason ?? "region_not_served"] },
     };
+  }
+
+  // Launch offer: a fixed discount per cord for the first orders (added after the delivery check,
+  // as a negative line so it appears on the pro forma).
+  const launch = await launchStatus(site.market);
+  const cords = items.filter((i) => !i.isGift && i.unit === "face_cord").reduce((n, i) => n + i.quantity, 0);
+  if (launch.active && cords > 0) {
+    items.push({
+      productId: null,
+      supplierId: null,
+      name: `${LAUNCH_LINE_PREFIX}${site.lang === "en" ? " / Launch offer" : ""} : -${(launch.centsPerCord / 100).toFixed(0)} $ ${site.lang === "en" ? "per cord" : "par corde"}`,
+      unit: "face_cord",
+      quantity: cords,
+      unitPriceCents: -launch.centsPerCord,
+      unitCostCents: 0,
+    });
   }
 
   const calcId = str(fd, "calculationId");

@@ -7,7 +7,8 @@ import { isMarketId, MARKETS, MARKET_IDS, type MarketId } from "@/lib/markets";
 import { formatMoney, loc } from "@/lib/format";
 import { savingPercent } from "@/lib/promotions";
 import { SPECIES, SPECIES_KEYS } from "@/lib/energy";
-import { priceDropAction, savePromotionsAction } from "@/app/admin/actions";
+import { priceDropAction, saveLaunchOfferAction, savePromotionsAction } from "@/app/admin/actions";
+import { launchStatus } from "@/lib/data/launch";
 
 export const metadata = { title: "Promotions & cadeaux" };
 
@@ -26,7 +27,7 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
   const sp = await searchParams;
   const market: MarketId = isMarketId(sp.m) ? (sp.m as MarketId) : "ca";
   const m = MARKETS[market];
-  const [promo, products, categories] = await Promise.all([getMarketPromotions(market), adminListProducts(market), listCategories()]);
+  const [promo, products, categories, launch] = await Promise.all([getMarketPromotions(market), adminListProducts(market), listCategories(), launchStatus(market)]);
   const money = (c: number) => formatMoney(c, m.currency, m.defaultLang === "fr" ? "fr-FR" : "en-US");
   const amount = (c: number | undefined) => (c ? (c / 100).toFixed(0) : "");
   const giftChoices = products
@@ -53,6 +54,34 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
           </Link>
         ))}
       </div>
+
+      <form action={saveLaunchOfferAction} className="mb-6">
+        <input type="hidden" name="marketId" value={market} />
+        <Panel title={`Offre de lancement — ${m.flag} ${m.names.fr}`}>
+          <p className="mb-4 text-sm text-stone">
+            Rabais fixe par corde (bois en vrac), pour les premières commandes et jusqu&apos;à une date de fin. Il est ajouté automatiquement à la précommande, sur une ligne « Offre de lancement », et figure sur la pro forma.
+            {" "}<strong className="text-charcoal">{launch.active ? `Active : plus que ${launch.remaining} place(s) sur ${launch.maxOrders}.` : "Inactive (désactivée, date dépassée ou places épuisées)."}</strong>
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <label className="flex items-center gap-2 text-sm font-medium text-charcoal">
+              <input type="checkbox" name="launchEnabled" defaultChecked={launch.enabled} className="h-4 w-4 accent-wood" /> Offre active
+            </label>
+            <label className="text-sm">
+              <span className="field-label">Rabais par corde ({m.currency})</span>
+              <input name="launchAmount" type="number" min={1} step={1} defaultValue={(launch.centsPerCord / 100).toFixed(0)} className={input} />
+            </label>
+            <label className="text-sm">
+              <span className="field-label">Nombre de clients</span>
+              <input name="launchMax" type="number" min={1} step={1} defaultValue={launch.maxOrders} className={input} />
+            </label>
+            <label className="text-sm">
+              <span className="field-label">Dernier jour</span>
+              <input name="launchEnds" type="date" defaultValue={launch.endsOn} className={input} />
+            </label>
+          </div>
+          <button type="submit" className="mt-4 inline-flex h-10 items-center rounded-full bg-forest px-5 text-sm font-medium text-cream hover:bg-pine">Enregistrer l&apos;offre de lancement</button>
+        </Panel>
+      </form>
 
       <form action={savePromotionsAction} className="space-y-6">
         <input type="hidden" name="marketId" value={market} />

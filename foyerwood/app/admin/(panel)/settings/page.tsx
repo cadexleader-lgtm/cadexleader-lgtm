@@ -107,6 +107,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
               <Field label="Nom commercial" name="tradeName" defaultValue={company.tradeName} />
               <Field label="Raison sociale" name="legalName" defaultValue={company.legalName} />
               <Field label="E-mail général" name="email" type="email" defaultValue={company.email} />
+              <Field label="Lien « Laisser un avis Google »" name="googleReviewUrl" defaultValue={company.googleReviewUrl ?? ""} placeholder="https://g.page/r/…/review" className="md:col-span-2" />
               <Field label="Adresse du siège" name="address" defaultValue={company.address} className="md:col-span-2" />
               <Field label="Immatriculation (RCS, NEQ, EIN…)" name="registration" defaultValue={company.registration} />
               <Field label="Numéros de TVA / taxes" name="vatNumber" defaultValue={company.vatNumber} />

@@ -146,7 +146,7 @@ export interface NewPreorder {
     instructions: string | null;
   };
   items: Array<{
-    productId: string;
+    productId: string | null;
     supplierId: string | null;
     name: string;
     unit: string;

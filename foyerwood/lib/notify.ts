@@ -34,7 +34,7 @@ export async function emailCustomerStage(orderId: string, stage: OrderStage): Pr
   const [company, market] = await Promise.all([getSetting("company"), getMarketSettings(d.order.marketId)]);
   const brand = company.tradeName || "Foyerwood";
   const { amountCents, proformaNumber } = amountFor(d);
-  const msg = stageMessage(d.order, stage, { amountCents, proformaNumber, brand });
+  const msg = stageMessage(d.order, stage, { amountCents, proformaNumber, brand, reviewUrl: company.googleReviewUrl });
   const en = d.order.language === "en";
   const facts: Array<[string, string]> = [[en ? "Order" : "Commande", d.order.reference]];
   if (stage === "received" || stage === "pay") facts.push([en ? "Amount" : "Montant", formatMoney(amountCents, d.order.currency, orderLocale(d.order))]);
