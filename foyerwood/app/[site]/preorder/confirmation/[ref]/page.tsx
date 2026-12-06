@@ -8,7 +8,7 @@ import { loadSite } from "@/lib/site-context";
 import { getActiveQuotation, getOrderForCustomer, quotationTotal } from "@/lib/data/orders";
 import { getSetting } from "@/lib/data/settings";
 import { hasAnyPayment, paymentMethods } from "@/lib/payment";
-import { stageOf } from "@/lib/customer-messages";
+import { smsLink, stageOf } from "@/lib/customer-messages";
 import { CUSTOMER_STEPS, customerStepIndex } from "@/lib/order-status";
 import { routePath } from "@/lib/sites";
 import { siteUrl } from "@/lib/site-url";
@@ -76,6 +76,13 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
     : null;
   // The customer chooses: WhatsApp or e-mail, both with the message already written.
   const waHref = whatsappLink(settings.whatsappNumber, emailBody);
+  // SMS: a short message (long texts are split or refused by some phones).
+  const smsHref = smsLink(settings.contactPhone || settings.whatsappNumber, fmt(c.smsBody, {
+    ref: order.reference,
+    pf: pf ?? order.reference,
+    url: pfPath ? `${siteUrl()}${pfPath}` : "",
+    name: order.customerName,
+  }));
   const contactHref = `${routePath(site, "contact")}?ref=${encodeURIComponent(order.reference)}&t=${encodeURIComponent(tk)}`;
   const phoneHref = settings.contactPhone ? `tel:${settings.contactPhone.replace(/[^\d+]/g, "")}` : null;
   const trackHref = `${routePath(site, "track")}?ref=${encodeURIComponent(order.reference)}`;
@@ -141,16 +148,47 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
       {stage === "received" && Date.now() - new Date(order.createdAt).getTime() < 2 * 3600_000 && <ClearCartOnMount reference={order.reference} />}
       <section className="relative isolate overflow-hidden bg-forest-950 text-cream">
         <HeroBackdrop src={AMBIANCE.livingRoom} />
-        <div className="container-page relative py-14 sm:py-20">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-wood text-ink">
+        <div className={`container-page relative ${stage === "received" ? "py-8 sm:py-12" : "py-14 sm:py-20"}`}>
+          <span className={`${stage === "received" ? "hidden" : "flex"} h-14 w-14 items-center justify-center rounded-2xl bg-wood text-ink`}>
             <CheckCircle2 className="h-7 w-7" />
           </span>
-          <h1 className="mt-6 max-w-3xl text-4xl leading-tight sm:text-5xl">{stage === "received" ? c.title : fmt(c.orderTitle, { ref: order.reference })}</h1>
-          <p className="mt-3 text-lg text-cream/75">{stage === "received" ? c.subtitle : c.bookmark}</p>
-          <div className="mt-8 inline-flex flex-col rounded-2xl bg-cream/[0.08] px-6 py-4 ring-1 ring-cream/20">
+          <h1 className={`max-w-3xl leading-tight ${stage === "received" ? "text-[1.9rem] sm:text-5xl" : "mt-6 text-4xl sm:text-5xl"}`}>{stage === "received" ? c.title : fmt(c.orderTitle, { ref: order.reference })}</h1>
+          <p className={`mt-3 text-lg text-cream/75 ${stage === "received" ? "hidden sm:block" : ""}`}>{stage === "received" ? c.subtitle : c.bookmark}</p>
+          <div className={`${stage === "received" ? "mt-4 px-5 py-3 sm:mt-8 sm:px-6 sm:py-4" : "mt-8 px-6 py-4"} inline-flex flex-col rounded-2xl bg-cream/[0.08] ring-1 ring-cream/20`}>
             <span className="text-xs uppercase tracking-wider text-cream/60">{t.confirmation.reference}</span>
             <span className="mt-1 font-mono text-2xl font-semibold tracking-wide text-wood-100 sm:text-3xl">{order.reference}</span>
           </div>
+          {stage === "received" && (waHref || emailHref || smsHref) && (
+            <div className="mt-5 max-w-2xl rounded-2xl bg-cream p-5 text-ink shadow-[0_24px_50px_-24px_rgb(0_0_0/0.7)] ring-4 ring-wood sm:p-6">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-wood-600">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wood opacity-75 motion-reduce:hidden" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-wood" />
+                </span>
+                {c.confirmNowKicker}
+              </p>
+              <p className="mt-2 font-display text-[1.6rem] leading-tight sm:text-3xl">{c.confirmNowTitle}</p>
+              <p className="mt-2 text-[0.95rem] leading-relaxed text-charcoal/80">{c.confirmNowText}</p>
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
+                {waHref && (
+                  <a href={waHref} target="_blank" rel="noopener noreferrer" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[#1f7a4d] px-5 text-base font-semibold text-white transition hover:bg-[#1a6942]">
+                    <MessageCircle className="h-5 w-5" /> WhatsApp
+                  </a>
+                )}
+                {smsHref && (
+                  <a href={smsHref} className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-forest px-5 text-base font-semibold text-cream transition hover:bg-pine">
+                    <Smartphone className="h-5 w-5" /> SMS
+                  </a>
+                )}
+                {emailHref && (
+                  <a href={emailHref} className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-wood px-5 text-base font-semibold text-ink transition hover:bg-ember">
+                    <Mail className="h-5 w-5" /> E-mail
+                  </a>
+                )}
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-stone">{c.sendHint}</p>
+            </div>
+          )}
           {stage !== "cancelled" && (
             <ol aria-label={c.progress} className="mt-8 grid max-w-3xl gap-2 sm:grid-cols-5">
               {CUSTOMER_STEPS.map((st, i) => {
@@ -249,19 +287,16 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
             )}
             {stage === "received" && (
             <div className="rounded-2xl bg-cream/[0.06] p-6 ring-1 ring-cream/15">
-              <p className="font-display text-2xl">{c.sendTitle}</p>
-              <p className="mt-2 text-cream/75">{emailHref || waHref ? c.sendText : c.noEmailText}</p>
+              <p className="font-display text-2xl">{c.proformaReadyTitle}</p>
+              <p className="mt-2 text-cream/75">{emailHref || waHref || smsHref ? c.proformaReadyText : c.noEmailText}</p>
               {proformaCard}
-              <div className="mt-5">
-                {emailHref || waHref ? (
-                  twoWays(waHref, emailHref, c.sendWhatsapp, c.sendEmail)
-                ) : (
+              {!(emailHref || waHref || smsHref) && (
+                <div className="mt-5">
                   <Link href={contactHref} className={btn("wood", "lg", "w-full sm:w-auto")}>
                     <Mail className="h-5 w-5" /> {c.writeSite}
                   </Link>
-                )}
-                {(emailHref || waHref) && <p className="mt-2 text-xs leading-relaxed text-cream/60">{c.sendHint}</p>}
-              </div>
+                </div>
+              )}
               {callRow}
             </div>
             )}
