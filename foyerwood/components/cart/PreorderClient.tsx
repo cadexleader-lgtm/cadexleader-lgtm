@@ -39,6 +39,8 @@ interface Props {
   proof?: React.ReactNode;
   promotions: ResolvedPromotions | null;
   promoLabels: Dict["promo"];
+  /** Launch offer (discount per cord) while it is active, with its label. */
+  launch?: { centsPerCord: number; label: string } | null;
 }
 
 export function PreorderClient(p: Props) {
@@ -72,6 +74,9 @@ export function PreorderClient(p: Props) {
     p.promotions,
     lines.map((l) => ({ priceCents: l.product.priceCents, qty: l.qty, categoryId: l.product.categoryId })),
   );
+  // Launch offer, applied the same way on the server when the pre-order is sent.
+  const launchCords = p.launch ? lines.filter((l) => l.product.unit === "face_cord").reduce((n, l) => n + l.qty, 0) : 0;
+  const launchCents = p.launch ? launchCords * p.launch.centsPerCord : 0;
   const lineError = (l: (typeof lines)[number]) => {
     const pr = l.product;
     if (pr.availability === "unavailable" || pr.availability === "out_of_stock") return t.unavailable;
@@ -300,6 +305,12 @@ export function PreorderClient(p: Props) {
             {(promo.nextGift || promo.nextTier) && (
               <PromoNudges result={promo} labels={p.promoLabels} money={money} className="rounded-xl bg-wood-100/60 p-3" />
             )}
+            {launchCents > 0 && p.launch && (
+              <div className="flex justify-between gap-3 font-medium text-success">
+                <span>{p.launch.label} (× {launchCords})</span>
+                <span className="shrink-0 tabular-nums">−{money(launchCents)}</span>
+              </div>
+            )}
             <div className="flex justify-between border-t border-line pt-3">
               <span className="text-stone">{t.deliveryLine}</span>
               <span className="font-medium text-success">{delivery?.ok && delivery.free ? t.deliveryFree : delivery?.ok ? t.deliveryQuoted : "—"}</span>
@@ -310,7 +321,7 @@ export function PreorderClient(p: Props) {
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-3">
               <span className="font-medium text-charcoal">{t.total}</span>
-              <span className="text-2xl font-semibold tabular-nums text-forest">{money(promo.totalCents)}</span>
+              <span className="text-2xl font-semibold tabular-nums text-forest">{money(promo.totalCents - launchCents)}</span>
             </div>
 
             <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-xl bg-cream p-3 text-sm leading-relaxed text-charcoal/85">

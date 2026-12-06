@@ -44,7 +44,8 @@ export default async function ProductPage({ params }: Props) {
   const ctx = await loadSite(id);
   const { site, t, market, categories, settings } = ctx;
   const p = await getProductBySlug(site.market, decodeURIComponent(slug));
-  if (!p) notFound();
+  // Products without a real photo are hidden from the public site.
+  if (!p || p.images.length === 0) notFound();
 
   const lang = site.lang;
   const name = loc(p.name, lang);

@@ -8,6 +8,7 @@ import { createSessionToken, hashPassword, SESSION_COOKIE, verifyPassword } from
 import { createUser, findUserByEmail, setContactStatus, setSubscriberStatus, setUserActive, touchLogin, updateUserPassword, updateUserProfile } from "@/lib/data/misc";
 import { saveProduct, setProductActive, slugExists, adminGetProduct, applyPriceDrop, clearPriceDrop, type ProductInput } from "@/lib/data/products";
 import { saveMarketPromotions } from "@/lib/data/promotions";
+import { saveLaunchOffer } from "@/lib/data/launch";
 import { getOrderStatus, getProformaById, getProformaOrderMarket } from "@/lib/data/orders";
 import { after } from "next/server";
 import { stageOf } from "@/lib/customer-messages";
@@ -256,6 +257,7 @@ export async function saveZoneAction(fd: FormData) {
     name: s(fd, "name") || "Zone",
     regionCodes: fd.getAll("regionCodes").map(String),
     excludedPostalPrefixes: list("excludedPostalPrefixes"),
+    includedPostalPrefixes: list("includedPostalPrefixes"),
     excludedProductIds: fd.getAll("excludedProductIds").map(String).filter(isUuid),
     freeDelivery: on(fd, "freeDelivery"),
     freeDeliveryMinCents: centsOrNull(fd, "freeDeliveryMin") ?? 0,
@@ -652,6 +654,7 @@ export async function saveCompanyAction(fd: FormData) {
     supplierRegistration: s(fd, "supplierRegistration"),
     supplierAddress: s(fd, "supplierAddress"),
     supplierWebsite: s(fd, "supplierWebsite"),
+    googleReviewUrl: /^https?:\/\//.test(s(fd, "googleReviewUrl")) ? s(fd, "googleReviewUrl") : "",
   });
   await setSetting("social", {
     instagram: s(fd, "instagram"),
@@ -749,4 +752,17 @@ export async function sendTestEmailAction() {
   });
   if (!res.ok) redirect(back("/admin/settings", { error: `Échec de l'envoi : ${res.error}` }));
   redirect(back("/admin/settings", { ok: `E-mail de test envoyé à ${user.email}.` }));
+}
+
+export async function saveLaunchOfferAction(fd: FormData) {
+  await requireAdmin();
+  const market = s(fd, "marketId");
+  if (!isMarketId(market)) redirect(`/admin/promotions?error=${encodeURIComponent("Pays inconnu.")}`);
+  const amount = Math.round((nOrNull(fd, "launchAmount") ?? 10) * 100);
+  const max = Math.max(1, Math.round(nOrNull(fd, "launchMax") ?? 20));
+  const ends = s(fd, "launchEnds");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ends)) redirect(`/admin/promotions?m=${market}&error=${encodeURIComponent("Date de fin invalide.")}`);
+  if (amount <= 0 || amount > 100_00) redirect(`/admin/promotions?m=${market}&error=${encodeURIComponent("Rabais par corde invalide (1 à 100).")}`);
+  await saveLaunchOffer(market as MarketId, { enabled: on(fd, "launchEnabled"), centsPerCord: amount, maxOrders: max, endsOn: ends });
+  redirect(`/admin/promotions?m=${market}&ok=${encodeURIComponent("Offre de lancement enregistrée.")}`);
 }

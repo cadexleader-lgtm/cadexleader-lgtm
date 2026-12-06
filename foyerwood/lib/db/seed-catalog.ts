@@ -14,8 +14,8 @@ export const SEED_CATEGORIES: Array<{ id: CategoryKey; name: Required<L>; descri
     id: "firewood",
     name: { fr: "Bois de chauffage", en: "Firewood" },
     description: {
-      fr: "Bûches de feuillus fendues et séchées à l'air libre, prêtes à brûler dans votre poêle, insert ou cheminée.",
-      en: "Split hardwood logs, air-seasoned and ready to burn in your stove, insert or fireplace.",
+      fr: "Bûches de bois franc (chêne, érable, bouleau, frêne) et de pin, fendues et séchées, prêtes à brûler dans votre poêle, insert ou foyer.",
+      en: "Split hardwood (oak, maple, birch, ash) and pine logs, seasoned and ready to burn in your stove, insert or fireplace.",
     },
   },
   {
@@ -93,14 +93,14 @@ const OTHER_PRODUCTS: SeedProduct[] = [
   // ------------------------------------------------------------------ Canada
   {
     market: "ca", slug: "bois-franc-erable-merisier-face-cord", category: "firewood", art: "logs", species: "maple",
-    moisture: 20, lengthCm: IN16, packaging: "bulk", unit: "face_cord", min: 2, price: 13900, cost: 9500, featured: true,
+    moisture: 20, lengthCm: IN16, packaging: "bulk", unit: "face_cord", min: 1, price: 13900, cost: 9500, featured: true,
     name: { fr: "Bois franc — érable et merisier", en: "Hardwood — maple & yellow birch" },
     short: {
       fr: "Bûches de 16 po fendues, séchées à l'air au moins 12 mois.",
       en: "16-inch split logs, air-seasoned for at least 12 months.",
     },
     desc: {
-      fr: "Un mélange d'érable et de merisier, deux bois francs denses qui offrent une chaleur longue et régulière. Les bûches sont fendues à la bonne taille pour la plupart des poêles et foyers, puis séchées à l'air libre sous abri. Vendu à la face cord (corde de 16 po) : la quantité exacte livrée est indiquée ci-dessous.",
+      fr: "Un mélange d'érable et de merisier, deux bois francs denses qui offrent une chaleur longue et régulière. Les bûches sont fendues à la bonne taille pour la plupart des poêles et foyers, puis séchées à l'air libre sous abri. Vendu à la corde (4 pi × 8 pi, bûches de 16 po) : la quantité exacte livrée est indiquée ci-dessous.",
       en: "A blend of maple and yellow birch, two dense hardwoods that give long, steady heat. Logs are split to fit most stoves and fireplaces, then seasoned outdoors under cover. Sold by the face cord: the exact quantity delivered is stated below.",
     },
   },

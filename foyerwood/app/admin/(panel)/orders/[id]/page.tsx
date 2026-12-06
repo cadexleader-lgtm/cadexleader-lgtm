@@ -53,7 +53,7 @@ export default async function OrderDetailPage({ params, searchParams }: Props) {
   const costKnown = items.every((i) => i.unitCostCents != null);
   const company = await getSetting("company");
   const stage = stageOf(o.status);
-  const notice = stageMessage(o, stage, { ...amountFor(d), brand: company.tradeName || "Foyerwood" });
+  const notice = stageMessage(o, stage, { ...amountFor(d), brand: company.tradeName || "Foyerwood", reviewUrl: company.googleReviewUrl });
   const waNotify = whatsappLink(o.customerWhatsapp || o.customerPhone, notice.short);
   const smsNotify = smsLink(o.customerPhone, notice.short);
   const mailNotify = `mailto:${o.customerEmail}?subject=${encodeURIComponent(notice.subject)}&body=${encodeURIComponent(notice.short)}`;

@@ -8,6 +8,9 @@ import { SPECIES, isSpeciesKey } from "@/lib/energy";
 import { fmt, loc } from "@/lib/format";
 import { formatLabel } from "@/lib/product-format";
 import type { SiteContext } from "@/lib/site-context";
+import { OffersStrip } from "./OffersStrip";
+import { resolvePromotions } from "@/lib/data/promotions";
+import { launchStatus } from "@/lib/data/launch";
 
 export type CatalogSearch = Record<string, string | string[] | undefined>;
 
@@ -26,12 +29,17 @@ export async function Catalog({ ctx, search, category }: { ctx: SiteContext; sea
     availableOnly: one(search.available) === "1",
     sort: (["price_asc", "price_desc", "name"].includes(sort) ? sort : "featured") as ProductFilters["sort"],
   };
-  const products = await listProducts(site.market, site.lang, filters);
+  const [products, promos, launch] = await Promise.all([
+    listProducts(site.market, site.lang, filters),
+    resolvePromotions(site.market, site.lang),
+    launchStatus(site.market),
+  ]);
   const speciesOpts = [...new Set(base.map((p) => p.species).filter(Boolean))].map((s) => ({ value: s!, label: SPECIES[s!].names[site.lang] }));
   const packOpts = [...new Set(base.map((p) => p.packaging))].map((v) => ({ value: v, label: t.packaging[v] }));
 
   return (
     <div className="space-y-6">
+      <OffersStrip promos={promos} launch={launch} t={t} currency={market.currency} locale={site.locale} />
       <Suspense>
         <CatalogFilters
           showCategory={!category}

@@ -11,6 +11,8 @@ export interface DeliveryZone {
   name: string;
   regionCodes: string[];
   excludedPostalPrefixes: string[];
+  /** When not empty, only postal codes starting with one of these prefixes are served. */
+  includedPostalPrefixes?: string[];
   excludedProductIds: string[];
   freeDelivery: boolean;
   freeDeliveryMinCents: number;
@@ -48,21 +50,23 @@ export async function saveZone(z: Omit<DeliveryZone, "id"> & { id?: string }): P
     z.leadTimeDaysMax,
     json(z.remoteAreaNote),
     z.active,
+    json(z.includedPostalPrefixes ?? []),
   ];
   if (z.id) {
     await query(
       `update delivery_zones set market_id=$1, supplier_id=$2, name=$3, region_codes=$4::text::jsonb,
          excluded_postal_prefixes=$5::text::jsonb, excluded_product_ids=$6::text::jsonb, free_delivery=$7, free_delivery_min_cents=$8,
-         lead_time_days_min=$9, lead_time_days_max=$10, remote_area_note=$11::text::jsonb, active=$12, updated_at=now()
-       where id=$13`,
+         lead_time_days_min=$9, lead_time_days_max=$10, remote_area_note=$11::text::jsonb, active=$12,
+         included_postal_prefixes=$13::text::jsonb, updated_at=now()
+       where id=$14`,
       [...params, z.id],
     );
     return z.id;
   }
   const [row] = await query<{ id: string }>(
     `insert into delivery_zones (market_id, supplier_id, name, region_codes, excluded_postal_prefixes, excluded_product_ids,
-       free_delivery, free_delivery_min_cents, lead_time_days_min, lead_time_days_max, remote_area_note, active)
-     values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb,$6::text::jsonb,$7,$8,$9,$10,$11::text::jsonb,$12) returning id`,
+       free_delivery, free_delivery_min_cents, lead_time_days_min, lead_time_days_max, remote_area_note, active, included_postal_prefixes)
+     values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb,$6::text::jsonb,$7,$8,$9,$10,$11::text::jsonb,$12,$13::text::jsonb) returning id`,
     params,
   );
   return row.id;
@@ -92,6 +96,8 @@ export interface DeliveryCheck {
 
 function zoneCovers(zone: DeliveryZone, region: string, postal: string): "ok" | "region" | "excluded" {
   if (!zone.regionCodes.includes(region)) return "region";
+  const included = (zone.includedPostalPrefixes ?? []).filter(Boolean);
+  if (included.length && !included.some((p) => postal.startsWith(normalizePostalCode(zone.marketId, p)))) return "excluded";
   if (zone.excludedPostalPrefixes.some((p) => p && postal.startsWith(normalizePostalCode(zone.marketId, p)))) return "excluded";
   return "ok";
 }

@@ -98,6 +98,7 @@ const TXT = {
       cta: "Voir ma commande",
     },
     link: "Votre commande : {url}",
+    review: "Un petit service : votre avis Google aide beaucoup notre jeune entreprise. Il ne prend qu'une minute : {url}",
     sign: "L'équipe {brand}",
   },
   en: {
@@ -140,6 +141,7 @@ const TXT = {
       cta: "View my order",
     },
     link: "Your order: {url}",
+    review: "A small favour: your Google review really helps our young business. It only takes a minute: {url}",
     sign: "The {brand} team",
   },
 } as const;
@@ -147,7 +149,7 @@ const TXT = {
 export function stageMessage(
   o: Pick<Order, "marketId" | "language" | "reference" | "accessToken" | "customerName" | "currency">,
   stage: OrderStage,
-  opts: { amountCents: number; proformaNumber: string | null; brand: string },
+  opts: { amountCents: number; proformaNumber: string | null; brand: string; reviewUrl?: string | null },
 ): StageMessage {
   const t = TXT[o.language === "en" ? "en" : "fr"];
   const s = t[stage];
@@ -161,6 +163,8 @@ export function stageMessage(
     url: orderPageUrl(o),
   };
   const paragraphs = [s.body, s.body2, ...("body3" in s ? [s.body3] : [])].map((p) => fill(p, v));
+  // After delivery: ask for a Google review when the link is set.
+  if (stage === "delivered" && opts.reviewUrl) paragraphs.push(fill(t.review, { url: opts.reviewUrl }));
   return {
     subject: fill(s.subject, v),
     short: [fill(t.hello, v), "", ...paragraphs, "", fill(t.link, v), "", fill(t.sign, v)].join("\n"),

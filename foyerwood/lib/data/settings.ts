@@ -61,6 +61,8 @@ export interface CompanySettings {
   supplierRegistration: string;
   supplierAddress: string;
   supplierWebsite: string;
+  /** Google "leave a review" link (Google Business Profile), sent to customers after delivery. */
+  googleReviewUrl?: string;
 }
 
 /** Pro forma invoice details, per market. */
@@ -129,6 +131,8 @@ const DEFAULTS = {
       gifts: [{ minCents: 30000, productSlug: "natural-fire-starters-48" }, { minCents: 70000, productSlug: "firewood-moisture-meter" }],
     },
   } as Record<MarketId, MarketPromotions>,
+  /** Launch offer per market (see lib/data/launch.ts); empty = built-in defaults. */
+  launch: {} as Record<string, unknown>,
 };
 
 type SettingKey = keyof typeof DEFAULTS;

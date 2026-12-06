@@ -157,11 +157,14 @@ export interface ProductFilters {
   packaging?: string;
   availableOnly?: boolean;
   sort?: "featured" | "price_asc" | "price_desc" | "name";
+  /** Products without any photo are hidden from the public site unless this is set. */
+  includeWithoutPhoto?: boolean;
 }
 
 export async function listProducts(market: MarketId, lang: Lang, f: ProductFilters = {}): Promise<Product[]> {
   const rows = await query(`${SELECT} where p.market_id = $1 and p.active = true order by p.featured desc, p.position, p.created_at`, [market]);
   let list = rows.map(map);
+  if (!f.includeWithoutPhoto) list = list.filter((p) => p.images.length > 0);
   if (f.category) list = list.filter((p) => p.categoryId === f.category);
   if (f.species) list = list.filter((p) => p.species === f.species);
   if (f.packaging) list = list.filter((p) => p.packaging === f.packaging);

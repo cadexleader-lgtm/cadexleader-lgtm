@@ -46,6 +46,12 @@ export function ZoneForm({ market, zone, suppliers, products }: { market: Market
         <Panel title="Exclusions et zones éloignées">
           <div className="grid gap-4 lg:grid-cols-2">
             <TextArea
+              label="Codes postaux desservis uniquement (préfixes, facultatif)"
+              name="includedPostalPrefixes"
+              defaultValue={z?.includedPostalPrefixes?.join(", ") ?? ""}
+              hint={market === "ca" ? "Si rempli, seuls ces débuts de code postal sont livrés. Ex. : H, J4, J5T, J7Y" : "Si rempli, seuls ces débuts de code postal sont livrés."}
+            />
+            <TextArea
               label="Codes postaux exclus (préfixes)"
               name="excludedPostalPrefixes"
               defaultValue={z?.excludedPostalPrefixes.join(", ") ?? ""}

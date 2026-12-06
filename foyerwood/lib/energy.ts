@@ -61,7 +61,7 @@ export const MARKET_UNITS: Record<MarketId, SaleUnit[]> = {
 const UNIT_LABELS: Record<SaleUnit, Record<Lang, [string, string]>> = {
   full_cord: { fr: ["corde complète", "cordes complètes"], en: ["full cord", "full cords"] },
   half_cord: { fr: ["demi-corde", "demi-cordes"], en: ["half cord", "half cords"] },
-  face_cord: { fr: ["face cord", "face cords"], en: ["face cord", "face cords"] },
+  face_cord: { fr: ["corde", "cordes"], en: ["face cord", "face cords"] },
   rick: { fr: ["rick", "ricks"], en: ["rick", "ricks"] },
   cubic_foot: { fr: ["pied cube", "pieds cubes"], en: ["cubic foot", "cubic feet"] },
   stere: { fr: ["stère", "stères"], en: ["stère", "stères"] },
@@ -284,8 +284,8 @@ export function unitDefinition(unit: SaleUnit, lang: Lang, lengthCm?: number | n
         : "Half cord: half of a full cord — 64 ft³ (1.81 m³) of stacked wood.";
     case "face_cord":
       return fr
-        ? `Face cord (souvent appelée « corde » au Québec) : une rangée de 4 pi × 8 pi de bûches de ${lengthIn} po, soit ${fmtNum(faceFt3, lang, 1)} pi³ — environ ${fracLabel} de corde complète.`
-        : `Face cord: a single row 4 ft high × 8 ft long of ${lengthIn}-inch logs — ${fmtNum(faceFt3, lang, 1)} ft³, about ${fracLabel} of a full cord.`;
+        ? `Corde (4 pi × 8 pi × ${lengthIn} po) : une rangée de 4 pi de haut sur 8 pi de long de bûches de ${lengthIn} po, soit ${fmtNum(faceFt3, lang, 1)} pi³ — environ ${fracLabel} de corde complète (en anglais : face cord).`
+        : `Face cord (4 ft × 8 ft × ${lengthIn} in): a single row 4 ft high × 8 ft long of ${lengthIn}-inch logs — ${fmtNum(faceFt3, lang, 1)} ft³, about ${fracLabel} of a full cord.`;
     case "rick":
       return fr
         ? `Rick : une rangée de 4 pi × 8 pi de bûches de ${lengthIn} po, soit ${fmtNum(faceFt3, lang, 1)} pi³ (environ ${fracLabel} de corde complète). Le terme varie selon les régions : nous indiquons toujours le volume.`
