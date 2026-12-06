@@ -47,6 +47,8 @@ export const fr = {
     seeAll: "Tout voir",
     addToPreorder: "Ajouter à ma précommande",
     addShort: "Ajouter",
+    taxesIncluded: "taxes incluses",
+    beforeTaxes: "avant taxes",
     added: "Ajouté à votre précommande",
     viewPreorder: "Voir ma précommande",
     minQty: "Minimum {n} {unit}",
@@ -352,6 +354,13 @@ export const fr = {
       stay: "Continuer mes achats",
     },
     sticky: "Ajouter",
+  },
+  cookies: {
+    text: "Nous aimerions utiliser des cookies publicitaires (Meta) pour mesurer l'efficacité de nos publicités. Ils restent désactivés sauf si vous les acceptez.",
+    accept: "Accepter",
+    refuse: "Refuser",
+    more: "En savoir plus",
+    manage: "Gérer les cookies",
   },
   offers: {
     title: "Offres en cours",

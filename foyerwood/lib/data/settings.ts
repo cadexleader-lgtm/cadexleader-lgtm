@@ -133,6 +133,8 @@ const DEFAULTS = {
   } as Record<MarketId, MarketPromotions>,
   /** Launch offer per market (see lib/data/launch.ts); empty = built-in defaults. */
   launch: {} as Record<string, unknown>,
+  /** Advertising measurement (loaded only after the visitor's consent). */
+  tracking: { metaPixelId: "" } as { metaPixelId: string },
 };
 
 type SettingKey = keyof typeof DEFAULTS;

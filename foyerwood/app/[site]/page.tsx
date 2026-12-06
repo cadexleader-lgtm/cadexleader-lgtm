@@ -60,7 +60,7 @@ export default async function HomePage({ params }: SiteParams) {
   const featured = photoFirst([...products.filter((p) => p.featured), ...products.filter((p) => !p.featured && p.categoryId === "firewood")]).slice(0, 8);
   const shopCategories = ctx.categories.filter((c) => products.some((p) => p.categoryId === c.id));
   const card = (p: Product, priority = false) => (
-    <ProductCard key={p.id} p={toPublicProduct(p, site.lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(p, t, site.lang)} priority={priority} />
+    <ProductCard key={p.id} p={toPublicProduct(p, site.lang)} site={site} t={t} currency={market.currency} formatLabel={formatLabel(p, t, site.lang)} priority={priority} taxLabel={ctx.settings.pricesIncludeTax ? t.common.taxesIncluded : t.common.beforeTaxes} />
   );
 
   const sample = SAMPLE[site.market];
