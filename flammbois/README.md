@@ -13,6 +13,8 @@ Le Canada et les États-Unis existent dans le code mais sont fermés (`ACTIVE_MA
 
 Le site **n'encaisse aucun paiement** : le client envoie une précommande, reçoit une référence unique (`FB-DE-2026-000125`) et sa facture pro forma. L'équipe vérifie la disponibilité, **vérifie le virement (SEPA) ou le paiement PayPal**, puis organise la livraison.
 
+**Design propre à Flammbois** (différent de Foyerwood) : formes arrondies et boutons « pilule » avec flèche dans un rond, typographies Rubik (titres) et Nunito Sans (texte), en-tête flottant en forme de pilule avec un menu « Shop » qui regroupe les catégories, recherche en bulle, bannières et pied de page en cartes arrondies, fiches produit avec bouton rond « + », barre d'onglets en bas de l'écran sur mobile et menu qui monte du bas, panier flottant à gauche sur ordinateur.
+
 Adresses allemandes : `/de/shop`, `/de/rechner`, `/de/lieferung`, `/de/kontakt`, `/de/ueber-uns`, `/de/vorbestellung`, `/de/bestellstatus`, `/de/rechtliches/impressum`, `/de/rechtliches/agb`, `/de/rechtliches/datenschutz`, `/de/rechtliches/widerruf`…
 
 ---

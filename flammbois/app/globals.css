@@ -27,24 +27,24 @@
   --color-success: #2f7a45;
   --color-warning: #b86a05;
 
-  /* Typography: a warm, optical-size serif for headings (Fraunces) and a
-     humanist grotesque for reading (Hanken Grotesk). The wordmark keeps
-     its own face so the brand logo does not change. */
-  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
-  --font-logo: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+  /* Typography (UI/UX Pro Max "E-commerce Clean"): Rubik for headings and the
+     wordmark — rounded, friendly, legible — and Nunito Sans for reading. */
+  --font-sans: "Nunito Sans Variable", "Nunito Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Rubik Variable", "Rubik", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Rubik Variable", "Rubik", ui-sans-serif, system-ui, sans-serif;
 
-  /* Restrained geometry: crisp corners, hairlines rather than heavy shadows. */
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 8px;
-  --radius-card: 4px;
-  --shadow-soft: 0 1px 0 rgb(19 34 25 / 0.04);
-  --shadow-lift: 0 1px 0 rgb(19 34 25 / 0.04), 0 18px 40px -24px rgb(19 34 25 / 0.28);
+  /* Soft, organic geometry: generous radii, pill buttons, floating surfaces. */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-card: 28px;
+  --radius-pill: 9999px;
+  --shadow-soft: 0 2px 6px -2px rgb(31 59 45 / 0.08), 0 10px 24px -14px rgb(31 59 45 / 0.18);
+  --shadow-lift: 0 4px 10px -4px rgb(31 59 45 / 0.1), 0 24px 48px -22px rgb(31 59 45 / 0.32);
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.4s ease-out both;
@@ -97,37 +97,36 @@
   }
   h1, h2, .font-display {
     font-family: var(--font-display);
-    font-weight: 380;
-    font-optical-sizing: auto;
-    /* Softened, non-"wonky" Fraunces: calm and crafted rather than quirky. */
-    font-variation-settings: "SOFT" 40, "WONK" 0;
-    letter-spacing: -0.022em;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   h1 {
-    font-weight: 360;
-    letter-spacing: -0.03em;
+    font-weight: 650;
+    letter-spacing: -0.032em;
   }
   h3 {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: -0.012em;
-  }
-  h1 em, h2 em, .font-display em {
-    font-style: italic;
-    font-weight: 340;
-    font-variation-settings: "SOFT" 100, "WONK" 1;
+    font-family: var(--font-display);
+    font-weight: 550;
     letter-spacing: -0.01em;
+  }
+  /* Emphasised words: ochre with a soft highlighter stroke, no italics. */
+  h1 em, h2 em, .font-display em {
+    font-style: normal;
     color: var(--color-wood);
+    background: linear-gradient(transparent 68%, rgb(200 137 43 / 0.22) 68%, rgb(200 137 43 / 0.22) 92%, transparent 92%);
+    border-radius: 0.2em;
+    padding-inline: 0.06em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
   p, li {
     text-wrap: pretty;
   }
   .font-logo {
     font-family: var(--font-logo);
-    font-weight: 620;
-    font-variation-settings: "SOFT" 60, "WONK" 0, "opsz" 48;
-    letter-spacing: -0.025em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
   }
   ::selection {
     background: var(--color-wood-100);
@@ -135,8 +134,8 @@
   }
   :focus-visible {
     outline: 2px solid var(--color-wood);
-    outline-offset: 2px;
-    border-radius: 6px;
+    outline-offset: 3px;
+    border-radius: 9999px;
   }
   input, select, textarea, button {
     font: inherit;
@@ -147,11 +146,16 @@
   .container-page {
     @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8;
   }
+  /* Section label: a small sage pill with a dot, not tracked uppercase text. */
   .kicker {
-    @apply inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-stone;
+    @apply inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-[0.78rem] font-bold text-pine;
+  }
+  .kicker::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-wood;
   }
   .card {
-    @apply rounded-[var(--radius-card)] bg-surface ring-1 ring-line;
+    @apply rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/70;
   }
   select.field {
     appearance: none;
@@ -165,7 +169,7 @@
     @apply mb-1.5 block text-sm font-medium text-charcoal;
   }
   .field {
-    @apply block w-full rounded-lg border border-cream-300 bg-white px-3.5 py-2.5 text-[0.95rem] text-charcoal placeholder:text-stone/60 shadow-[inset_0_1px_1px_rgb(0_0_0/0.03)] transition focus:border-pine focus:ring-2 focus:ring-pine/15 focus:outline-none aria-[invalid=true]:border-danger;
+    @apply block w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-[0.95rem] text-charcoal placeholder:text-stone/60 shadow-[inset_0_1px_1px_rgb(0_0_0/0.03)] transition focus:border-pine focus:ring-2 focus:ring-pine/15 focus:outline-none aria-[invalid=true]:border-danger;
   }
   .field-error {
     @apply mt-1 text-sm text-danger;
@@ -295,6 +299,9 @@
 /* Floating cart moves above the product page's sticky buy bar. */
 .floating-cart { transition: bottom 0.3s ease, opacity 0.2s ease; }
 html[data-sticky-bar="true"] .floating-cart { bottom: 5.75rem; }
+/* Mobile tab bar steps aside while the product page's buy bar is shown. */
+.tab-bar { transition: transform 0.3s ease; }
+html[data-sticky-bar="true"] .tab-bar { transform: translateY(110%); }
 
 /* Pro forma: clean A4 print / PDF. */
 @media print {

@@ -100,7 +100,7 @@ export function MetaPixel({
 
   if (!pixelId || choice !== null) return null;
   return (
-    <div role="dialog" aria-live="polite" aria-label="Cookies" className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-xl rounded-2xl bg-forest-950 p-4 text-cream shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] ring-1 ring-cream/10 sm:inset-x-auto sm:left-4 sm:p-5">
+    <div role="dialog" aria-live="polite" aria-label="Cookies" className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-xl rounded-2xl bg-forest-950 p-4 text-cream shadow-[0_20px_50px_-20px_rgb(0_0_0/0.6)] ring-1 ring-cream/10 sm:inset-x-auto sm:right-4 sm:p-5">
       <p className="text-[0.88rem] leading-relaxed text-cream/85">
         {labels.text}{" "}
         <Link href={privacyHref} className="font-semibold text-cream underline underline-offset-2">

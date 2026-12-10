@@ -145,8 +145,24 @@ export function QuickAdd({ productId, minQty, label, addedLabel }: { productId: 
   );
 }
 
-/** Full-width "add to pre-order" button used on product cards. */
-export function AddButton({ productId, minQty, label, shortLabel, addedLabel, disabled }: { productId: string; minQty: number; label: string; shortLabel?: string; addedLabel: string; disabled?: boolean }) {
+/** "Add to pre-order" button used on product cards: a full-width pill, or a round "+" knob. */
+export function AddButton({
+  productId,
+  minQty,
+  label,
+  shortLabel,
+  addedLabel,
+  disabled,
+  round,
+}: {
+  productId: string;
+  minQty: number;
+  label: string;
+  shortLabel?: string;
+  addedLabel: string;
+  disabled?: boolean;
+  round?: boolean;
+}) {
   const { add } = useCart();
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -154,6 +170,25 @@ export function AddButton({ productId, minQty, label, shortLabel, addedLabel, di
     const t = setTimeout(() => setDone(false), 2200);
     return () => clearTimeout(t);
   }, [done]);
+  if (round) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={(e) => {
+          add(productId, minQty, { origin: originOf(e) });
+          setDone(true);
+        }}
+        aria-label={done ? addedLabel : label}
+        title={done ? addedLabel : label}
+        className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-[0_10px_22px_-10px_rgb(147_96_26/0.8)] transition duration-200 hover:-translate-y-0.5 active:scale-95 disabled:cursor-not-allowed disabled:bg-cream-300 disabled:text-stone disabled:shadow-none ${
+          done ? "bg-forest text-cream" : "bg-wood text-ink hover:bg-ember"
+        }`}
+      >
+        {done ? <Check className="h-5 w-5" /> : <Plus className="h-5 w-5" strokeWidth={2.5} />}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -162,7 +197,7 @@ export function AddButton({ productId, minQty, label, shortLabel, addedLabel, di
         add(productId, minQty, { origin: originOf(e) });
         setDone(true);
       }}
-      className={`flex h-10 w-full items-center justify-center gap-2 rounded-[3px] text-[0.84rem] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-cream-300 disabled:text-stone ${
+      className={`flex h-10 w-full items-center justify-center gap-2 rounded-full text-[0.84rem] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:bg-cream-300 disabled:text-stone ${
         done ? "bg-forest text-cream" : "bg-wood text-ink hover:bg-ember"
       }`}
     >

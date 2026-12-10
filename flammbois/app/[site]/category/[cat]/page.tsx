@@ -36,14 +36,16 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-forest-950 text-cream">
+      <section className="container-page pt-4 sm:pt-6">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-forest-950 text-cream sm:rounded-[2.75rem]">
         <HeroBackdrop src={banner} />
-        <div className="container-page relative py-16 sm:py-24">
+        <div className="relative px-6 sm:px-12 lg:px-16 py-16 sm:py-24">
           <div className="max-w-3xl">
             <Breadcrumbs items={[{ label: t.common.home, href: site.prefix }, { label: t.shop.title, href: routePath(site, "shop") }, { label: loc(c.name, site.lang) }]} tone="light" />
             <h1 className="mt-5 text-4xl sm:text-5xl">{loc(c.name, site.lang)}</h1>
             <p className="mt-4 max-w-xl text-lg text-cream/75">{loc(c.description, site.lang)}</p>
           </div>
+        </div>
         </div>
       </section>
       <div className="container-page py-10 sm:py-12">

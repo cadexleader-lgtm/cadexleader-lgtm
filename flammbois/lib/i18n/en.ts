@@ -34,6 +34,7 @@ export const en: Dict = {
     cartCount: "{n} item(s) in your pre-order",
     openMenu: "Open menu",
     closeMenu: "Close menu",
+    menu: "Menu",
     allProducts: "All products",
     country: "Country & currency",
     language: "Language",

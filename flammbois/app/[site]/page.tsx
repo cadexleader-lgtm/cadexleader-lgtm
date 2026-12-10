@@ -43,7 +43,6 @@ const SAMPLE = {
   us: { postal: "12207", area: 1300, place: "Albany, NY" },
 } as const;
 
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export default async function HomePage({ params }: SiteParams) {
   const { site: id } = await params;
@@ -140,12 +139,14 @@ export default async function HomePage({ params }: SiteParams) {
 
       {/* ------------------------------------------------------------ Commitments (slim strip) */}
       <section className="container-page pt-10">
-        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] bg-line ring-1 ring-line lg:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {t.home.values.map((v, i) => {
             const Icon = [Truck, Landmark, BadgeCheck, Headset][i] ?? BadgeCheck;
             return (
-              <li key={v.title} className="flex items-start gap-3 bg-white p-4">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-wood-600" />
+              <li key={v.title} className="flex flex-col items-start gap-3 rounded-[1.75rem] bg-white p-5 shadow-[var(--shadow-soft)] ring-1 ring-line/70 sm:flex-row">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sage-100 text-pine">
+                  <Icon className="h-5 w-5" />
+                </span>
                 <span>
                   <span className="block text-[0.9rem] font-semibold leading-snug text-charcoal">{v.title}</span>
                   <span className="mt-0.5 hidden text-[0.8rem] leading-snug text-stone sm:block">{v.text}</span>
@@ -157,16 +158,16 @@ export default async function HomePage({ params }: SiteParams) {
       </section>
 
       {/* ------------------------------------------------------------ Calculator */}
-      <section className="mt-20 bg-forest-950 text-cream">
-        <div className="container-page grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-24">
+      <section className="container-page mt-20">
+        <div className="grid gap-12 overflow-hidden rounded-[2.5rem] bg-forest-950 px-6 py-14 text-cream sm:px-12 lg:grid-cols-12 lg:gap-16 lg:px-16 lg:py-20">
           <Reveal className="lg:col-span-6">
-            <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-cream/55">{t.home.calculator.kicker}</p>
+            <p className="kicker bg-cream/10 text-wood-100">{t.home.calculator.kicker}</p>
             <h2 className="mt-5 text-[2.6rem] leading-[1] sm:text-[3.6rem]">{emphasize(t.home.slides[1].title)}</h2>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-cream/70">{t.home.calculator.subtitle}</p>
-            <ol className="mt-10 grid gap-px bg-cream/10 sm:grid-cols-3">
+            <ol className="mt-10 grid gap-3 sm:grid-cols-3">
               {t.home.calculator.points.map((pt, i) => (
-                <li key={pt} className="bg-forest-950 py-5 sm:px-5 sm:first:pl-0">
-                  <span className="text-[0.7rem] font-semibold tabular-nums tracking-[0.18em] text-wood">{pad(i + 1)}</span>
+                <li key={pt} className="rounded-3xl bg-cream/[0.07] p-5 ring-1 ring-cream/10">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-wood text-[0.8rem] font-bold tabular-nums text-ink">{i + 1}</span>
                   <p className="mt-2 text-[0.88rem] leading-relaxed text-cream/75">{pt}</p>
                 </li>
               ))}
@@ -178,12 +179,12 @@ export default async function HomePage({ params }: SiteParams) {
             </div>
           </Reveal>
           <Reveal className="lg:col-span-5 lg:col-start-8" delay={120}>
-            <div className="bg-cream text-charcoal">
-              <div className="flex items-center justify-between border-b border-line px-6 py-4">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-stone">{t.home.calculator.sample}</p>
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-stone">{sample.place}</p>
+            <div className="overflow-hidden rounded-[2rem] bg-cream p-2 text-charcoal">
+              <div className="flex items-center justify-between px-4 py-3">
+                <p className="kicker">{t.home.calculator.sample}</p>
+                <p className="rounded-full bg-white px-3 py-1 text-[0.78rem] font-bold text-forest ring-1 ring-line">{sample.place}</p>
               </div>
-              <dl className="divide-y divide-line px-6 text-[0.9rem]">
+              <dl className="divide-y divide-line px-4 text-[0.9rem]">
                 {[
                   [t.calculator.result.rows.area, sampleArea],
                   [t.calculator.result.rows.insulation, steps.insulation.options.average.label],
@@ -197,8 +198,8 @@ export default async function HomePage({ params }: SiteParams) {
                   </div>
                 ))}
               </dl>
-              <div className="mt-2 bg-white px-6 py-6 ring-1 ring-line">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-stone">{t.calculator.result.need}</p>
+              <div className="mt-2 rounded-[1.6rem] bg-white px-6 py-6 ring-1 ring-line">
+                <p className="text-[0.8rem] font-bold text-stone">{t.calculator.result.need}</p>
                 <p className="mt-2 font-display text-[3.4rem] leading-none text-forest">
                   {formatNumber(sampleResult.low, site.locale)}–{formatNumber(sampleResult.high, site.locale)}
                 </p>
@@ -210,20 +211,17 @@ export default async function HomePage({ params }: SiteParams) {
       </section>
 
       {/* ------------------------------------------------------------ How to order */}
-      <section className="bg-white py-20">
+      <section className="py-20">
         <div className="container-page">
           <Reveal>
             <SectionHeading kicker={t.home.how.kicker} title={t.home.how.title} subtitle={t.common.noPayment} />
           </Reveal>
           <div className="grid items-center gap-12 lg:grid-cols-12">
-          <ol className="grid gap-10 sm:grid-cols-2 sm:gap-x-8 lg:col-span-7">
+          <ol className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
             {t.home.how.steps.map((st, i) => (
-              <Reveal as="li" key={st.title} delay={i * 90} className="relative">
-                <div className="flex items-center gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-sm font-semibold tabular-nums text-cream">{i + 1}</span>
-                  <span className="hidden h-px flex-1 bg-forest/15 md:block" />
-                </div>
-                <h3 className="mt-5 text-[1.05rem] text-charcoal">{st.title}</h3>
+              <Reveal as="li" key={st.title} delay={i * 90} className="relative rounded-[1.75rem] bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/70">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-wood-100 font-display text-lg font-semibold tabular-nums text-wood-600">{i + 1}</span>
+                <h3 className="mt-4 text-[1.08rem] text-forest">{st.title}</h3>
                 <p className="mt-2 text-[0.9rem] leading-relaxed text-stone">{st.text}</p>
               </Reveal>
             ))}
@@ -246,11 +244,11 @@ export default async function HomePage({ params }: SiteParams) {
             { src: "/illustrations/cold.svg", label: t.home.seasons.before, text: t.home.seasons.beforeText, alt: t.home.seasons.beforeAlt, tone: "bg-[#e9f0f5] text-[#41586b]" },
             { src: "/illustrations/warm.svg", label: t.home.seasons.after, text: t.home.seasons.afterText, alt: t.home.seasons.afterAlt, tone: "bg-wood-100 text-wood-600" },
           ].map((s, i) => (
-            <Reveal as="figure" key={s.src} delay={i * 120} className="overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-line">
+            <Reveal as="figure" key={s.src} delay={i * 120} className="overflow-hidden rounded-[2rem] bg-white p-2 shadow-[var(--shadow-soft)] ring-1 ring-line/70 [&>img]:rounded-[1.6rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.src} alt={s.alt} loading="lazy" className="block w-full" />
               <figcaption className="flex items-start gap-4 p-6">
-                <span className={`shrink-0 rounded-[2px] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] ${s.tone}`}>{s.label}</span>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold ${s.tone}`}>{s.label}</span>
                 <span className="text-[0.95rem] leading-relaxed text-charcoal">{s.text}</span>
               </figcaption>
             </Reveal>
@@ -278,15 +276,15 @@ export default async function HomePage({ params }: SiteParams) {
           />
         </Reveal>
         {reviews.length > 0 ? (
-          <div className="grid gap-px bg-line ring-1 ring-line md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {reviews.map((r) => (
-              <figure key={r.id} className="flex flex-col bg-white p-7">
+              <figure key={r.id} className="flex flex-col rounded-[2rem] bg-white p-7 shadow-[var(--shadow-soft)] ring-1 ring-line/70">
                 <div className="flex gap-0.5 text-wood" aria-label={fmt(t.reviews.stars, { n: r.rating })}>
                   {Array.from({ length: 5 }, (_, k) => (
                     <Star key={k} className={`h-3.5 w-3.5 ${k < r.rating ? "fill-current" : "opacity-25"}`} />
                   ))}
                 </div>
-                <blockquote className="mt-5 flex-1 font-display text-[1.45rem] leading-snug text-forest">“{r.body}”</blockquote>
+                <blockquote className="mt-5 flex-1 text-[1.1rem] leading-relaxed text-charcoal">“{r.body}”</blockquote>
                 <figcaption className="mt-6 text-sm text-stone">
                   <span className="font-semibold text-charcoal">{r.authorName}</span>
                   {r.city ? ` · ${r.city}` : ""} · {reviewSourceLabel(r, t)}
@@ -295,7 +293,7 @@ export default async function HomePage({ params }: SiteParams) {
             ))}
           </div>
         ) : (
-          <div className="grid gap-6 bg-white p-8 ring-1 ring-line md:grid-cols-12">
+          <div className="grid gap-6 rounded-[2rem] bg-white p-8 shadow-[var(--shadow-soft)] ring-1 ring-line/70 md:grid-cols-12">
             <p className="font-display text-[1.9rem] leading-tight text-forest md:col-span-5">{t.home.reviews.emptyTitle}</p>
             <p className="text-[0.95rem] leading-relaxed text-stone md:col-span-6 md:col-start-7">{t.home.reviews.emptyText}</p>
           </div>

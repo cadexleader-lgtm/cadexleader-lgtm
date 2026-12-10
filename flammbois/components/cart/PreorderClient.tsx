@@ -369,7 +369,7 @@ export function PreorderClient(p: Props) {
               </p>
             )}
 
-            <button type="submit" disabled={!canSubmit} className={btn("wood", "lg", "mt-2 w-full uppercase tracking-wide")}>
+            <button type="submit" disabled={!canSubmit} className={btn("wood", "lg", "mt-2 w-full")}>
               {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <MessageCircle className="h-5 w-5" />}
               {submitting ? t.submitting : t.submit}
             </button>

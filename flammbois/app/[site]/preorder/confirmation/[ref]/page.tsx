@@ -114,7 +114,7 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
         <FileText className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs uppercase tracking-wider text-stone">{c.proformaNumber}</span>
+        <span className="block text-xs text-stone">{c.proformaNumber}</span>
         <span className="block break-all font-mono text-[0.95rem] font-semibold">{pf}</span>
       </span>
       <span className="w-full text-sm font-semibold underline underline-offset-4 sm:w-auto">{c.viewProforma} →</span>
@@ -126,13 +126,13 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
       {phoneHref && (
         <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 sm:w-auto">
           <span className="text-cream/70">{c.orCall}</span>
-          <a href={phoneHref} className="inline-flex h-11 items-center gap-2 rounded-[3px] px-4 font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10">
+          <a href={phoneHref} className="inline-flex h-11 items-center gap-2 rounded-full px-4 font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10">
             <Phone className="h-4 w-4 text-wood" /> <span className="tabular-nums">{settings.contactPhone}</span>
           </a>
         </span>
       )}
       {stage !== "received" && waQuick && (
-        <a href={waQuick} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-[3px] px-4 font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10">
+        <a href={waQuick} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full px-4 font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10">
           <MessageCircle className="h-4 w-4 text-wood" /> WhatsApp
         </a>
       )}
@@ -158,12 +158,12 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
           <h1 className={`max-w-3xl leading-tight ${stage === "received" ? "text-[1.9rem] sm:text-5xl" : "mt-6 text-4xl sm:text-5xl"}`}>{stage === "received" ? c.title : fmt(c.orderTitle, { ref: order.reference })}</h1>
           <p className={`mt-3 text-lg text-cream/75 ${stage === "received" ? "hidden sm:block" : ""}`}>{stage === "received" ? c.subtitle : c.bookmark}</p>
           <div className={`${stage === "received" ? "mt-4 px-5 py-3 sm:mt-8 sm:px-6 sm:py-4" : "mt-8 px-6 py-4"} inline-flex flex-col rounded-2xl bg-cream/[0.08] ring-1 ring-cream/20`}>
-            <span className="text-xs uppercase tracking-wider text-cream/60">{t.confirmation.reference}</span>
+            <span className="text-xs text-cream/60">{t.confirmation.reference}</span>
             <span className="mt-1 font-mono text-2xl font-semibold tracking-wide text-wood-100 sm:text-3xl">{order.reference}</span>
           </div>
           {stage === "received" && (waHref || emailHref || smsHref) && (
             <div className="mt-5 max-w-2xl rounded-2xl bg-cream p-5 text-ink shadow-[0_24px_50px_-24px_rgb(0_0_0/0.7)] ring-4 ring-wood sm:p-6">
-              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-wood-600">
+              <p className="flex items-center gap-2 text-xs font-bold text-wood-600">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-wood opacity-75 motion-reduce:hidden" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-wood" />

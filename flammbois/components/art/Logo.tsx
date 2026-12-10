@@ -5,7 +5,7 @@ export function LogoMark({ className = "h-9 w-9", tone = "dark" }: { className?:
   const ring = tone === "dark" ? "#F7F4EC" : "#1F3B2D";
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <rect width="40" height="40" rx="11" fill={bg}/>
+      <circle cx="20" cy="20" r="20" fill={bg}/>
       <g fill="none" stroke={ring} strokeWidth="1.8" strokeLinecap="round">
       <path d="M10.5 31.5 29.5 24.5"/><path d="M10.5 24.5 29.5 31.5"/>
       </g>
@@ -21,7 +21,7 @@ export function Logo({ tone = "dark", className = "" }: { tone?: "dark" | "light
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark tone={tone} />
       <span
-        className={`font-logo text-[1.6rem] leading-none tracking-tight ${tone === "dark" ? "text-forest" : "text-cream"}`}
+        className={`font-logo text-[1.5rem] leading-none ${tone === "dark" ? "text-forest" : "text-cream"}`}
       >
         Flammbois
       </span>
