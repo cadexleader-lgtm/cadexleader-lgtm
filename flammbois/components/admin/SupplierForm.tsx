@@ -1,6 +1,7 @@
 import { Field, TextArea, Select, Check, SubmitButton, Panel } from "./AdminUi";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import type { Supplier } from "@/lib/data/suppliers";
-import { MARKETS, MARKET_IDS } from "@/lib/markets";
+import { MARKETS } from "@/lib/markets";
 import { saveSupplierAction } from "@/app/admin/actions";
 
 export function SupplierForm({ s }: { s?: Supplier | null }) {
@@ -10,7 +11,7 @@ export function SupplierForm({ s }: { s?: Supplier | null }) {
       <Panel title="Fiche fournisseur">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Nom / raison sociale" name="name" required defaultValue={s?.name ?? ""} />
-          <Select label="Pays (marché)" name="marketId" defaultValue={s?.marketId ?? "fr"} options={MARKET_IDS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr}` }))} />
+          <Select label="Pays (marché)" name="marketId" defaultValue={s?.marketId ?? "fr"} options={ACTIVE_MARKETS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr}` }))} />
           <Field label="Contact" name="contactName" defaultValue={s?.contactName ?? ""} />
           <Field label="E-mail" name="email" type="email" defaultValue={s?.email ?? ""} />
           <Field label="Téléphone" name="phone" defaultValue={s?.phone ?? ""} />

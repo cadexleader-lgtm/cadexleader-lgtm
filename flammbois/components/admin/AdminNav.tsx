@@ -29,7 +29,7 @@ export function AdminNav({ user, badges, demo }: { user: { name: string; email: 
   const [open, setOpen] = useState(false);
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 px-3 py-4">
+    <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain px-3 py-4">
       {NAV.map(({ href, label, Icon, badge }) => (
         <Link
           key={href}
@@ -48,7 +48,7 @@ export function AdminNav({ user, badges, demo }: { user: { name: string; email: 
     </nav>
   );
   const footer = (
-    <div className="border-t border-cream/10 p-4">
+    <div className="shrink-0 border-t border-cream/10 p-4">
       {demo && <p className="mb-3 rounded-lg bg-wood/20 px-3 py-2 text-xs text-wood-100">Base de démonstration locale (PGlite)</p>}
       <p className="truncate text-sm font-medium text-cream">{user.name}</p>
       <p className="truncate text-xs text-cream/55">{user.email}</p>
@@ -61,8 +61,8 @@ export function AdminNav({ user, badges, demo }: { user: { name: string; email: 
   );
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-forest text-cream lg:flex">
-        <Link href="/admin" className="flex items-center gap-2.5 px-6 py-5">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden bg-forest text-cream lg:flex">
+        <Link href="/admin" className="flex shrink-0 items-center gap-2.5 px-6 py-5">
           <LogoMark tone="light" />
           <span className="font-logo text-xl">Flammbois</span>
           <span className="rounded bg-cream/10 px-1.5 py-0.5 text-[0.65rem] uppercase tracking-wider text-cream/70">Admin</span>

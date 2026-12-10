@@ -1,8 +1,9 @@
 import { Field, TextArea, Select, Check, SubmitButton, Panel } from "./AdminUi";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import type { Product } from "@/lib/data/products";
 import type { Supplier } from "@/lib/data/suppliers";
 import type { Category } from "@/lib/data/settings";
-import { MARKETS, MARKET_IDS } from "@/lib/markets";
+import { MARKETS } from "@/lib/markets";
 import { MARKET_UNITS, SALE_UNITS, SPECIES, SPECIES_KEYS, unitLabel } from "@/lib/energy";
 import Link from "next/link";
 import { saveProductAction } from "@/app/admin/actions";
@@ -29,7 +30,7 @@ export function ProductForm({ product, suppliers, categories }: { product?: Prod
       <div className="space-y-6">
         <Panel title="Informations générales">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label="Marché" name="marketId" defaultValue={p?.marketId ?? "fr"} options={MARKET_IDS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr} (${MARKETS[m].currency})` }))} />
+            <Select label="Marché" name="marketId" defaultValue={p?.marketId ?? "fr"} options={ACTIVE_MARKETS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr} (${MARKETS[m].currency})` }))} />
             <Select label="Catégorie" name="categoryId" defaultValue={p?.categoryId ?? "firewood"} options={categories.map((c) => ({ value: c.id, label: c.name.fr ?? c.id }))} />
             <Select
               label="Fournisseur"
@@ -72,7 +73,7 @@ export function ProductForm({ product, suppliers, categories }: { product?: Prod
               defaultValue={p?.unit ?? "stere"}
               options={SALE_UNITS.map((u) => ({
                 value: u,
-                label: `${unitLabel(u, "fr")} — ${MARKET_IDS.filter((m) => MARKET_UNITS[m].includes(u)).map((m) => m.toUpperCase()).join("/")}`,
+                label: `${unitLabel(u, "fr")} — ${ACTIVE_MARKETS.filter((m) => MARKET_UNITS[m].includes(u)).map((m) => m.toUpperCase()).join("/")}`,
               }))}
               hint="Doit être proposée sur le marché choisi."
             />

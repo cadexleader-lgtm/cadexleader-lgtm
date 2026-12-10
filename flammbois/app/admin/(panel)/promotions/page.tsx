@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import { Flash, PageTitle, Panel, type SearchProps } from "@/components/admin/AdminUi";
 import { getMarketPromotions } from "@/lib/data/promotions";
 import { adminListProducts } from "@/lib/data/products";
 import { listCategories } from "@/lib/data/settings";
-import { isMarketId, MARKETS, MARKET_IDS, type MarketId } from "@/lib/markets";
+import { isMarketId, MARKETS,  type MarketId } from "@/lib/markets";
 import { formatMoney, loc } from "@/lib/format";
 import { savingPercent } from "@/lib/promotions";
 import { SPECIES, SPECIES_KEYS } from "@/lib/energy";
@@ -25,7 +26,7 @@ const input = "field h-10";
 
 export default async function PromotionsPage({ searchParams }: SearchProps) {
   const sp = await searchParams;
-  const market: MarketId = isMarketId(sp.m) ? (sp.m as MarketId) : "ca";
+  const market: MarketId = isMarketId(sp.m) && ACTIVE_MARKETS.includes(sp.m as MarketId) ? (sp.m as MarketId) : ACTIVE_MARKETS[0];
   const m = MARKETS[market];
   const [promo, products, categories, launch] = await Promise.all([getMarketPromotions(market), adminListProducts(market), listCategories(), launchStatus(market)]);
   const money = (c: number) => formatMoney(c, m.currency, m.defaultLang === "fr" ? "fr-FR" : m.defaultLang === "de" ? "de-DE" : "en-US");
@@ -44,7 +45,7 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
       />
       <Flash ok={sp.ok} error={sp.error} />
       <div className="mb-6 flex flex-wrap gap-2">
-        {MARKET_IDS.map((id) => (
+        {ACTIVE_MARKETS.map((id) => (
           <Link
             key={id}
             href={`/admin/promotions?m=${id}`}
@@ -55,6 +56,7 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
         ))}
       </div>
 
+      {market === "ca" && (
       <form action={saveLaunchOfferAction} className="mb-6">
         <input type="hidden" name="marketId" value={market} />
         <Panel title={`Offre de lancement — ${m.flag} ${m.names.fr}`}>
@@ -82,6 +84,7 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
           <button type="submit" className="mt-4 inline-flex h-10 items-center rounded-full bg-forest px-5 text-sm font-medium text-cream hover:bg-pine">Enregistrer l&apos;offre de lancement</button>
         </Panel>
       </form>
+      )}
 
       <form action={savePromotionsAction} className="space-y-6">
         <input type="hidden" name="marketId" value={market} />
@@ -176,8 +179,8 @@ export default async function PromotionsPage({ searchParams }: SearchProps) {
             </button>
           </div>
           <p className="rounded-lg bg-wood-100/70 p-3 text-xs leading-relaxed text-wood-600">
-            À respecter : le prix barré doit être un prix que vous avez réellement pratiqué. En France, c'est le prix le plus bas des 30 jours précédant la réduction ;
-            au Canada et aux États-Unis, un prix habituel réellement pratiqué. N'augmentez pas un prix juste avant de le « réduire ».
+            À respecter : le prix barré doit être un prix que vous avez réellement pratiqué. En France comme en Allemagne (règle européenne),
+            c'est le prix le plus bas des 30 jours précédant la réduction. N'augmentez pas un prix juste avant de le « réduire ».
           </p>
         </form>
 

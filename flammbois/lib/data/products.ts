@@ -1,3 +1,4 @@
+import { ACTIVE_MARKETS } from "../launch";
 import { json, query, queryOne, tx } from "../db/client";
 import type { MarketId, Lang } from "../markets";
 import type { CategoryKey } from "../sites";
@@ -212,7 +213,7 @@ export async function getProductsByIds(market: MarketId, ids: string[]): Promise
 export async function adminListProducts(market?: MarketId): Promise<Product[]> {
   const rows = market
     ? await query(`${SELECT} where p.market_id = $1 order by p.market_id, p.category_id, p.position`, [market])
-    : await query(`${SELECT} order by p.market_id, p.category_id, p.position`);
+    : await query(`${SELECT} where p.market_id = any($1::text[]) order by p.market_id, p.category_id, p.position`, [ACTIVE_MARKETS]);
   return rows.map(map);
 }
 

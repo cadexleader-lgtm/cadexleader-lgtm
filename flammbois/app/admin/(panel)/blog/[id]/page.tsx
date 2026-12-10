@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import { notFound } from "next/navigation";
 import { Flash, PageTitle, Panel, Field, TextArea, Select, SubmitButton } from "@/components/admin/AdminUi";
 import { ImageInput } from "@/components/admin/ImageInput";
 import { adminGetArticle } from "@/lib/data/blog";
-import { MARKETS, MARKET_IDS } from "@/lib/markets";
+import { MARKETS } from "@/lib/markets";
 import { saveArticleAction, deleteArticleAction } from "@/app/admin/actions";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
@@ -45,7 +46,7 @@ export default async function ArticleEditPage({ params, searchParams }: Props) {
               <div>
                 <p className="field-label">Marchés</p>
                 <div className="flex gap-4">
-                  {MARKET_IDS.map((m) => (
+                  {ACTIVE_MARKETS.map((m) => (
                     <label key={m} className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="markets" value={m} defaultChecked={a ? a.markets.includes(m) : true} className="accent-pine" /> {MARKETS[m].flag} {MARKETS[m].names.fr}
                     </label>

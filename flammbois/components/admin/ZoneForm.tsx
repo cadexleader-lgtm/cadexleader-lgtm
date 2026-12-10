@@ -49,13 +49,13 @@ export function ZoneForm({ market, zone, suppliers, products }: { market: Market
               label="Codes postaux desservis uniquement (préfixes, facultatif)"
               name="includedPostalPrefixes"
               defaultValue={z?.includedPostalPrefixes?.join(", ") ?? ""}
-              hint={market === "ca" ? "Si rempli, seuls ces débuts de code postal sont livrés. Ex. : H, J4, J5T, J7Y" : "Si rempli, seuls ces débuts de code postal sont livrés."}
+              hint={market === "de" ? "Si rempli, seuls ces débuts de code postal sont livrés. Ex. : 10, 12, 13, 14 (Berlin)" : market === "fr" ? "Si rempli, seuls ces débuts de code postal sont livrés. Ex. : 75, 92, 93, 94" : "Si rempli, seuls ces débuts de code postal sont livrés."}
             />
             <TextArea
               label="Codes postaux exclus (préfixes)"
               name="excludedPostalPrefixes"
               defaultValue={z?.excludedPostalPrefixes.join(", ") ?? ""}
-              hint={market === "ca" ? "Ex. : G0G, J0M (régions éloignées)" : market === "us" ? "Ex. : 005, 063 (préfixes ZIP)" : "Ex. : 05, 7311 (début du code postal)"}
+              hint={market === "de" ? "Ex. : 18565, 2596 (îles, zones isolées)" : market === "fr" ? "Ex. : 20, 973 (Corse, outre-mer)" : "Ex. : 05, 7311 (début du code postal)"}
             />
             <div>
               <p className="field-label">Produits non livrés dans cette zone</p>

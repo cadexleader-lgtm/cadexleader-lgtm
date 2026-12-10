@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import { Plus } from "lucide-react";
 import { Flash, PageTitle, type SearchProps } from "@/components/admin/AdminUi";
 import { Badge } from "@/components/ui";
 import { listZones } from "@/lib/data/zones";
 import { listSuppliers } from "@/lib/data/suppliers";
-import { MARKETS, MARKET_IDS } from "@/lib/markets";
+import { MARKETS } from "@/lib/markets";
 import { regionName } from "@/lib/regions";
 import { formatMoney } from "@/lib/format";
 
@@ -19,7 +20,7 @@ export default async function ZonesPage({ searchParams }: SearchProps) {
         subtitle="Régions desservies, codes postaux exclus, restrictions produits et conditions de livraison gratuite. Le site vérifie l'adresse avant l'envoi de chaque précommande."
         actions={
           <div className="flex flex-wrap gap-2">
-            {MARKET_IDS.map((m) => (
+            {ACTIVE_MARKETS.map((m) => (
               <Link key={m} href={`/admin/zones/new?m=${m}`} className="inline-flex h-10 items-center gap-2 rounded-full bg-pine px-4 text-sm font-medium text-cream hover:bg-forest">
                 <Plus className="h-4 w-4" /> {MARKETS[m].flag}
               </Link>
@@ -29,7 +30,7 @@ export default async function ZonesPage({ searchParams }: SearchProps) {
       />
       <Flash ok={sp.ok} error={sp.error} />
       <div className="space-y-8">
-        {MARKET_IDS.map((m) => (
+        {ACTIVE_MARKETS.map((m) => (
           <section key={m}>
             <h2 className="mb-3 font-sans text-sm font-semibold uppercase tracking-wider text-stone">{MARKETS[m].flag} {MARKETS[m].names.fr}</h2>
             <div className="grid gap-4 lg:grid-cols-2">
