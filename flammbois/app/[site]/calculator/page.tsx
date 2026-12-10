@@ -27,12 +27,13 @@ export default async function CalculatorPage({ params }: SiteParams) {
   const icons = [Gauge, ShieldCheck, BookOpen];
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-forest-950 text-cream">
+      <section className="container-page pt-4 sm:pt-6">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-forest-950 text-cream sm:rounded-[2.75rem]">
         <HeroBackdrop src={AMBIANCE.stoveLivingRoom} position="50% 82%" />
-        <div className="container-page relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_340px]">
+        <div className="relative px-6 sm:px-12 lg:px-16 grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_340px]">
           <div>
             <Breadcrumbs items={[{ label: t.common.home, href: site.prefix }, { label: t.nav.calculator }]} tone="light" />
-            <p className="kicker mt-6 text-wood-100">{t.home.calculator.kicker}</p>
+            <p className="kicker mt-6 bg-cream/10 text-wood-100">{t.home.calculator.kicker}</p>
             <h1 className="mt-4 max-w-3xl text-4xl leading-[1.08] sm:text-[3.4rem]">{t.calculator.title}</h1>
             <p className="mt-4 max-w-2xl text-lg text-cream/75">{t.calculator.subtitle}</p>
             <ul className="mt-8 grid max-w-4xl gap-3 sm:grid-cols-3">
@@ -48,6 +49,7 @@ export default async function CalculatorPage({ params }: SiteParams) {
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/illustrations/warm.svg" alt={t.home.seasons.afterAlt} className="hidden w-full rounded-[var(--radius-card)] shadow-[0_24px_50px_-20px_rgb(0_0_0/0.6)] ring-1 ring-cream/15 lg:block" />
+        </div>
         </div>
       </section>
       <div className="container-page -mt-6 pb-20 sm:-mt-8">

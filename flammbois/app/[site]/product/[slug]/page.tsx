@@ -161,8 +161,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-wood-600">{formatLabel(p, t, lang)}</p>
-            <h1 className="mt-2 text-[2.2rem] leading-tight text-forest sm:text-5xl">{name}</h1>
+            <p className="kicker">{formatLabel(p, t, lang)}</p>
+            <h1 className="mt-4 text-[2.2rem] leading-tight text-forest sm:text-5xl">{name}</h1>
             {proof && (
               <Link href={routePath(site, "reviews")} className="mt-3 inline-flex items-center gap-2 text-sm text-charcoal hover:underline">
                 <span className="flex" aria-hidden>
@@ -176,7 +176,7 @@ export default async function ProductPage({ params }: Props) {
             <p className="mt-3 text-lg text-stone">{loc(p.shortDescription, lang)}</p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <p className={`text-3xl font-semibold tracking-tight tabular-nums ${saving > 0 ? "text-wood-600" : "text-charcoal"}`}>
+              <p className={`font-display text-[2.1rem] font-semibold tracking-tight tabular-nums ${saving > 0 ? "text-wood-600" : "text-charcoal"}`}>
                 {money(site, p.priceCents, market.currency)}
                 <span className="ml-1.5 text-base font-normal text-stone">{fmt(t.common.perUnit, { unit: unitOne })}</span>
               </p>

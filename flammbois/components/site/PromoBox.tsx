@@ -33,9 +33,9 @@ export function PromoBox({
           <li key={r.key} className="flex items-center gap-3 px-5 py-3 text-[0.92rem]">
             {r.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.image} alt="" className="h-9 w-9 shrink-0 rounded-[3px] bg-white object-cover" />
+              <img src={r.image} alt="" className="h-9 w-9 shrink-0 rounded-xl bg-white object-cover" />
             ) : (
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-wood text-ink">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wood text-ink">
                 {r.icon === "tier" ? <TrendingDown className="h-4 w-4" /> : <Gift className="h-4 w-4" />}
               </span>
             )}

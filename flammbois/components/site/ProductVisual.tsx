@@ -8,7 +8,7 @@ export function PhotoPending({ label, compact = false, className = "" }: { label
       {!compact && <span className="pointer-events-none absolute inset-3 border border-forest/[0.08]" />}
       <span className="flex flex-col items-center gap-2.5">
         <Camera className={compact ? "h-4 w-4 opacity-70" : "h-5 w-5"} strokeWidth={1.4} />
-        {!compact && label && <span className="text-[0.62rem] font-semibold uppercase tracking-[0.2em]">{label}</span>}
+        {!compact && label && <span className="text-[0.62rem] font-semibold">{label}</span>}
       </span>
     </div>
   );

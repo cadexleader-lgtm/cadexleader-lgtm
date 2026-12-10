@@ -71,12 +71,12 @@ export function WhatsappOptIn({
               placeholder={placeholder}
               aria-invalid={state.status === "error"}
               aria-describedby={state.message ? "wa-status" : undefined}
-              className="h-11 min-w-0 flex-1 basis-56 rounded-[3px] bg-cream px-3 text-[0.95rem] text-ink placeholder:text-stone focus:outline-none focus-visible:ring-2 focus-visible:ring-wood"
+              className="h-11 min-w-0 flex-1 basis-56 rounded-full bg-cream px-3 text-[0.95rem] text-ink placeholder:text-stone focus:outline-none focus-visible:ring-2 focus-visible:ring-wood"
             />
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex h-11 items-center gap-2 rounded-[3px] px-4 text-sm font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10 disabled:opacity-60"
+              className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-cream ring-1 ring-cream/30 transition hover:bg-cream/10 disabled:opacity-60"
             >
               {pending && <Loader2 className="h-4 w-4 animate-spin" />} {labels.save}
             </button>

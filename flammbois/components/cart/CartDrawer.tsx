@@ -149,8 +149,8 @@ export function CartDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-cream shadow-[-24px_0_60px_-30px_rgb(19_34_25/0.5)] transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col overflow-hidden bg-cream transition-transform duration-300 ease-out motion-reduce:transition-none sm:inset-y-3 sm:right-3 sm:rounded-[2rem] ${
+          open ? "translate-x-0 shadow-[0_30px_80px_-30px_rgb(19_34_25/0.6)]" : "translate-x-[calc(100%+1.5rem)]"
         }`}
       >
         <div className="flex items-center justify-between border-b border-line bg-white px-5 py-4">
@@ -162,7 +162,7 @@ export function CartDrawer({
             type="button"
             onClick={closeDrawer}
             aria-label={labels.close}
-            className="flex h-9 w-9 items-center justify-center rounded-[3px] text-forest transition hover:bg-cream-200"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-forest transition hover:bg-cream-200"
           >
             <X className="h-5 w-5" />
           </button>
@@ -178,7 +178,7 @@ export function CartDrawer({
             <Link
               href={shopHref}
               onClick={closeDrawer}
-              className="mt-6 inline-flex h-11 items-center rounded-[3px] bg-wood px-6 text-sm font-semibold text-ink transition-colors hover:bg-ember"
+              className="mt-6 inline-flex h-11 items-center rounded-full bg-wood px-6 text-sm font-semibold text-ink transition-colors hover:bg-ember"
             >
               {labels.browse}
             </Link>
@@ -224,7 +224,7 @@ export function CartDrawer({
                           type="button"
                           onClick={() => remove(p.id)}
                           aria-label={labels.remove.replace("{name}", p.name)}
-                          className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[3px] text-stone transition hover:bg-cream-200 hover:text-danger"
+                          className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone transition hover:bg-cream-200 hover:text-danger"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -275,7 +275,7 @@ export function CartDrawer({
                   {rating.text}
                 </Link>
               )}
-              <p className="mt-3 flex items-center gap-2 rounded-[3px] bg-wood-100 px-3 py-2 text-xs font-semibold text-wood-600">
+              <p className="mt-3 flex items-center gap-2 rounded-2xl bg-wood-100 px-3 py-2 text-xs font-semibold text-wood-600">
                 <AlertCircle className="h-4 w-4 shrink-0" /> {labels.notReserved}
               </p>
             </div>
@@ -301,7 +301,7 @@ export function CartDrawer({
               <Link
                 href={preorderHref}
                 onClick={closeDrawer}
-                className="mt-2.5 flex h-13 w-full flex-col items-center justify-center rounded-[3px] bg-wood text-ink transition-colors hover:bg-ember"
+                className="mt-2.5 flex h-13 w-full flex-col items-center justify-center rounded-full bg-wood text-ink transition-colors hover:bg-ember"
               >
                 <span className="text-[0.95rem] font-semibold leading-tight">{labels.checkout}</span>
                 <span className="text-[0.72rem] font-medium leading-tight opacity-80">{labels.zeroToday}</span>

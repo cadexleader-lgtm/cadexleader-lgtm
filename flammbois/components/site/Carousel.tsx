@@ -28,7 +28,7 @@ export function Carousel({ title, children, prevLabel, nextLabel, action }: { ti
     if (!el) return;
     el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: "smooth" });
   };
-  const arrow = "flex h-11 w-11 items-center justify-center rounded-[3px] text-forest ring-1 ring-inset ring-forest/20 transition hover:bg-forest hover:text-cream disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-forest";
+  const arrow = "flex h-11 w-11 items-center justify-center rounded-full text-forest ring-1 ring-inset ring-forest/20 transition hover:bg-forest hover:text-cream disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-forest";
   return (
     <div>
       <div className="mb-8 flex items-end gap-6 border-t border-forest/15 pt-6">

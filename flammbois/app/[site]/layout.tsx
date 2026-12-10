@@ -206,6 +206,7 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
           cartCount: t.nav.cartCount,
           openMenu: t.nav.openMenu,
           closeMenu: t.nav.closeMenu,
+          menu: t.nav.menu,
           allProducts: t.nav.allProducts,
           country: t.nav.country,
           skip: t.nav.skip,

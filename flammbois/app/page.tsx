@@ -53,7 +53,7 @@ export default async function ChooserPage() {
       <div className="container-page relative flex flex-1 flex-col py-10">
         <Logo tone="light" />
         <div className="my-auto py-14">
-          <p className="kicker text-wood-100">La chaleur du bois, livrée · Holzwärme, geliefert</p>
+          <p className="kicker bg-cream/10 text-wood-100">La chaleur du bois, livrée · Holzwärme, geliefert</p>
           <h1 className="mt-5 max-w-3xl text-4xl leading-[1.05] sm:text-6xl">
             Choisissez votre pays
             <span className="block text-cream/60">Wählen Sie Ihr Land</span>

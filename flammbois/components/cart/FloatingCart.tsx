@@ -6,7 +6,7 @@ import { ShoppingBasket } from "lucide-react";
 import { useCart } from "./CartProvider";
 
 /**
- * Floating cart, bottom-right. Adding a product never opens anything: the
+ * Floating cart, bottom-left on desktop (phones use the tab bar). Adding a product never opens anything: the
  * product photo flies into this button, the count goes up and the button
  * bounces. Clicking it opens the pre-order panel.
  */
@@ -40,7 +40,7 @@ export function FloatingCart({
     const target = btnRef.current?.getBoundingClientRect();
     const origin = lastAdded.origin;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !origin || !target || typeof document.body.animate !== "function") {
+    if (reduce || !origin || !target || target.width === 0 || typeof document.body.animate !== "function") {
       land();
       return;
     }
@@ -95,7 +95,7 @@ export function FloatingCart({
         {announce}
       </p>
       {!hidden && (
-        <div className={`floating-cart fixed bottom-4 right-4 z-[60] sm:bottom-8 sm:right-8 ${drawerOpen ? "pointer-events-none opacity-0" : "animate-pop-in"} transition-opacity`}>
+        <div className={`floating-cart fixed bottom-8 left-8 z-[60] hidden lg:block ${drawerOpen ? "pointer-events-none opacity-0" : "animate-pop-in"} transition-opacity`}>
           <button
             ref={btnRef}
             type="button"

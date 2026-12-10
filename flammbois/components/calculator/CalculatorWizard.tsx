@@ -415,8 +415,8 @@ function ResultView({
         <div className="grain absolute inset-0" aria-hidden />
         <div className="relative grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-12">
           <div>
-            <p className="kicker text-wood-100">{t.result.title}</p>
-            <p className="mt-6 text-sm uppercase tracking-wider text-cream/60">{t.result.need}</p>
+            <p className="kicker bg-cream/10 text-wood-100">{t.result.title}</p>
+            <p className="mt-6 text-sm text-cream/60">{t.result.need}</p>
             <p className="mt-2 font-display text-5xl leading-none sm:text-7xl">
               {t.result.range.replace("{low}", nf(primary.low)).replace("{high}", nf(primary.high))}
             </p>
@@ -431,7 +431,7 @@ function ResultView({
               </p>
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" onClick={() => recRef.current?.scrollIntoView({ behavior: "smooth" })} className={btn("wood", "lg", "uppercase tracking-wide")}>
+              <button type="button" onClick={() => recRef.current?.scrollIntoView({ behavior: "smooth" })} className={btn("wood", "lg", "")}>
                 <ShoppingBasket className="h-5 w-5" /> {t.result.recommendedCta}
               </button>
               <button type="button" onClick={restart} className={btn("outline-light", "lg")}>

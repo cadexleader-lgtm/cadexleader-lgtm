@@ -68,7 +68,7 @@ export function ExitIntent({
           type="button"
           onClick={() => setOpen(false)}
           aria-label={labels.stay}
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-[3px] text-forest hover:bg-cream-200"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-forest hover:bg-cream-200"
         >
           <X className="h-5 w-5" />
         </button>
@@ -80,7 +80,7 @@ export function ExitIntent({
           ref={ctaRef}
           href={preorderHref}
           onClick={() => setOpen(false)}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-[3px] bg-wood text-[0.95rem] font-semibold text-ink transition-colors hover:bg-ember"
+          className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-wood text-[0.95rem] font-semibold text-ink transition-colors hover:bg-ember"
         >
           {labels.cta}
         </Link>

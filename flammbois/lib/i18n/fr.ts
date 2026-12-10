@@ -34,6 +34,7 @@ export const fr = {
     cartCount: "{n} article(s) dans votre précommande",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
+    menu: "Menu",
     allProducts: "Tous les produits",
     country: "Pays et devise",
     language: "Langue",

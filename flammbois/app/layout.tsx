@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { siteUrl } from "@/lib/site-url";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/rubik";
+import "@fontsource-variable/nunito-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {

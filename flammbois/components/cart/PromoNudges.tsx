@@ -51,10 +51,10 @@ export function GiftLines({ result, labels, className = "" }: { result: PromoRes
             )}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-wood-600">{fill(labels.giftReached, { gift: "" }).replace(/\s*:\s*$/, "")}</span>
+            <span className="block text-xs font-semibold text-wood-600">{fill(labels.giftReached, { gift: "" }).replace(/\s*:\s*$/, "")}</span>
             <span className="block truncate text-sm font-semibold text-forest">{g.name}</span>
           </span>
-          <span className="rounded-[2px] bg-wood px-2 py-1 text-xs font-bold uppercase text-ink">{labels.free}</span>
+          <span className="rounded-full bg-wood px-2 py-1 text-xs font-bold uppercase text-ink">{labels.free}</span>
         </li>
       ))}
     </ul>
