@@ -1,3 +1,4 @@
+import { ACTIVE_MARKETS } from "../launch";
 import { json, query, queryOne } from "../db/client";
 import type { MarketId } from "../markets";
 import { normalizePostalCode, regionFromPostalCode, isValidPostalCode } from "../regions";
@@ -25,8 +26,9 @@ export interface DeliveryZone {
 export async function listZones(market?: MarketId, activeOnly = false): Promise<DeliveryZone[]> {
   const rows = await query(
     `select * from delivery_zones where ($1::text is null or market_id = $1) and ($2::boolean = false or active)
+       and market_id = any($3::text[])
      order by market_id, name`,
-    [market ?? null, activeOnly],
+    [market ?? null, activeOnly, ACTIVE_MARKETS],
   );
   return camelizeAll<DeliveryZone>(rows);
 }

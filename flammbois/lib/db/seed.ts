@@ -105,7 +105,7 @@ async function seedMarkets(q: Queryable) {
         process.env[`CONTACT_EMAIL_${envKey}`] || process.env.CONTACT_EMAIL || null,
         process.env[`CONTACT_PHONE_${envKey}`] || null,
         json(HOURS[id]),
-        id === "fr",
+        id === "fr" || id === "de",
         json(TAX_NOTES[id]),
         json({}),
       ],

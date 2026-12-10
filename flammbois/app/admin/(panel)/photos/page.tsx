@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import { Search } from "lucide-react";
 import { Flash, PageTitle, Panel, type SearchProps } from "@/components/admin/AdminUi";
 import { ImageInput } from "@/components/admin/ImageInput";
@@ -7,7 +8,7 @@ import { Badge } from "@/components/ui";
 import { listCatalogPhotos } from "@/lib/data/catalog-photos";
 import { adminListProducts, type Product } from "@/lib/data/products";
 import { CATALOG_PACKAGINGS, CATALOG_SPECIES } from "@/lib/db/seed-species-catalog";
-import { MARKETS, MARKET_IDS } from "@/lib/markets";
+import { MARKETS } from "@/lib/markets";
 import { PACKAGING_GUIDE, SPECIES_GUIDE, photoQueries } from "@/lib/photo-guide";
 import { autoProductPhoto } from "@/lib/product-photos";
 import { loc } from "@/lib/format";
@@ -86,7 +87,7 @@ export default async function CatalogPhotosPage({ searchParams }: SearchProps) {
                   const file = autoProductPhoto(s, k);
                   const shown = url ?? file;
                   const items = byCombo.get(key) ?? [];
-                  const markets = MARKET_IDS.filter((m) => items.some((p) => p.marketId === m && p.active));
+                  const markets = ACTIVE_MARKETS.filter((m) => items.some((p) => p.marketId === m && p.active));
                   const overridden = items.filter((p) => p.ownImages.length > 0);
                   const q = photoQueries(s, k);
                   const productName = items[0] ? loc(items[0].name, "fr") : `${g.fr} · ${pk.fr}`;

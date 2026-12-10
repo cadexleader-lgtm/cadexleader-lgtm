@@ -1,3 +1,5 @@
+import { MARKETS } from "@/lib/markets";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -128,9 +130,7 @@ export function TabLinks({ items, current }: { items: Array<{ href: string; labe
 
 export const MARKET_TABS = (base: string, extra = "") => [
   { key: "", href: `${base}${extra ? `?${extra}` : ""}`, label: "Tous les marchés" },
-  { key: "ca", href: `${base}?m=ca${extra ? `&${extra}` : ""}`, label: "🇨🇦 Canada" },
-  { key: "us", href: `${base}?m=us${extra ? `&${extra}` : ""}`, label: "🇺🇸 États-Unis" },
-  { key: "fr", href: `${base}?m=fr${extra ? `&${extra}` : ""}`, label: "🇫🇷 France" },
+  ...ACTIVE_MARKETS.map((id) => ({ key: id, href: `${base}?m=${id}${extra ? `&${extra}` : ""}`, label: `${MARKETS[id].flag} ${MARKETS[id].names.fr}` })),
 ];
 
 export type SearchProps = { searchParams: Promise<Record<string, string | undefined>> };

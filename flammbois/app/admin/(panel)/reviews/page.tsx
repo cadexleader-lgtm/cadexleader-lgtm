@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ACTIVE_MARKETS } from "@/lib/launch";
 import { Star } from "lucide-react";
 import { Flash, PageTitle, TabLinks, type SearchProps } from "@/components/admin/AdminUi";
 import { Badge } from "@/components/ui";
@@ -7,7 +8,7 @@ import { MARKETS } from "@/lib/markets";
 import { formatDateTime } from "@/lib/format";
 import { addReviewAction, moderateReviewAction } from "@/app/admin/actions";
 import { Field, Panel, Select, TextArea, SubmitButton } from "@/components/admin/AdminUi";
-import { MARKET_IDS } from "@/lib/markets";
+import { } from "@/lib/markets";
 
 const LABEL = { pending: "En attente", approved: "Publié", rejected: "Refusé" } as const;
 const TONE = { pending: "warning", approved: "success", rejected: "danger" } as const;
@@ -37,7 +38,7 @@ export default async function ReviewsAdminPage({ searchParams }: SearchProps) {
 
       <Panel id="add" title="Ajouter un avis reçu d'un client" className="mb-8">
         <form action={addReviewAction} className="grid gap-4 md:grid-cols-2">
-          <Select label="Pays du client" name="marketId" defaultValue="ca" options={MARKET_IDS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr}` }))} />
+          <Select label="Pays du client" name="marketId" defaultValue={ACTIVE_MARKETS[0]} options={ACTIVE_MARKETS.map((m) => ({ value: m, label: `${MARKETS[m].flag} ${MARKETS[m].names.fr}` }))} />
           <Select
             label="Provenance"
             name="source"

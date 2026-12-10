@@ -6,6 +6,7 @@ import { listOrders } from "@/lib/data/orders";
 import { listMarketSettings, getSetting } from "@/lib/data/settings";
 import { adminListProducts } from "@/lib/data/products";
 import { isMarketId, MARKETS, type MarketId } from "@/lib/markets";
+import { isMarketActive } from "@/lib/launch";
 import { ORDER_STATUSES, STATUS_LABELS } from "@/lib/order-status";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
@@ -25,6 +26,7 @@ export default async function DashboardPage({ searchParams }: SearchProps) {
 
   const alerts: Array<{ text: string; href: string }> = [];
   for (const m of markets) {
+    if (!isMarketActive(m.id)) continue;
     if (market && m.id !== market) continue;
     if (!m.whatsappNumber) alerts.push({ text: `${MARKETS[m.id].flag} Numéro WhatsApp commercial non configuré (${MARKETS[m.id].names.fr}) : le bouton de confirmation WhatsApp est masqué.`, href: `/admin/settings#market-${m.id}` });
     if (!m.contactEmail) alerts.push({ text: `${MARKETS[m.id].flag} E-mail de contact non configuré (${MARKETS[m.id].names.fr}).`, href: `/admin/settings#market-${m.id}` });

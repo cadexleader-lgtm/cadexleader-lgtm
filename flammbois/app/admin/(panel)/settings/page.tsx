@@ -5,6 +5,7 @@ import { listMarketSettings, getSetting, listCategories } from "@/lib/data/setti
 import { listUsers } from "@/lib/data/misc";
 import { getCurrentUser } from "@/lib/admin-auth";
 import { MARKETS } from "@/lib/markets";
+import { isMarketActive } from "@/lib/launch";
 import { formatDateTime } from "@/lib/format";
 import {
   saveMarketSettingsAction, saveCompanyAction, saveCategoryAction, createUserAction, changePasswordAction, changeProfileAction, toggleUserAction,
@@ -30,7 +31,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
       <Flash ok={sp.ok} error={sp.error} />
       <div className="space-y-8">
         <section className="grid gap-6 xl:grid-cols-3">
-          {markets.map((m) => (
+          {markets.filter((m) => isMarketActive(m.id)).map((m) => (
             <form key={m.id} action={saveMarketSettingsAction} id={`market-${m.id}`} className="scroll-mt-6">
               <input type="hidden" name="id" value={m.id} />
               <Panel title={`${MARKETS[m.id].flag} ${MARKETS[m.id].names.fr} — ${m.currency}`}>
@@ -113,7 +114,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
               <Field label="E-mail général" name="email" type="email" defaultValue={company.email} />
               <Field label="Lien « Laisser un avis Google »" name="googleReviewUrl" defaultValue={company.googleReviewUrl ?? ""} placeholder="https://g.page/r/…/review" className="md:col-span-2" />
               <Field label="Adresse du siège" name="address" defaultValue={company.address} className="md:col-span-2" />
-              <Field label="Immatriculation (RCS, NEQ, EIN…)" name="registration" defaultValue={company.registration} />
+              <Field label="Immatriculation (RCS / SIREN, Handelsregister HRB…)" name="registration" defaultValue={company.registration} />
               <Field label="Numéros de TVA / taxes" name="vatNumber" defaultValue={company.vatNumber} />
               <Field label="Directeur de la publication" name="publisher" defaultValue={company.publisher} />
               <Field label="Hébergeur" name="host" defaultValue={company.host} />
@@ -123,7 +124,7 @@ export default async function SettingsPage({ searchParams }: SearchProps) {
             <p className="mb-3 text-xs text-stone">L&apos;entreprise qui fournit, prépare et livre le bois. Une fois renseignée, elle est nommée dans les mentions légales et les CGV (« livraison assurée par… »). Laissez vide tant que ce n&apos;est pas confirmé.</p>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Field label="Dénomination légale" name="supplierName" defaultValue={company.supplierName} />
-              <Field label="Immatriculation (NEQ, n° d'entreprise…)" name="supplierRegistration" defaultValue={company.supplierRegistration} />
+              <Field label="Immatriculation (SIREN, Handelsregister…)" name="supplierRegistration" defaultValue={company.supplierRegistration} />
               <Field label="Adresse" name="supplierAddress" defaultValue={company.supplierAddress} />
               <Field label="Site web" name="supplierWebsite" defaultValue={company.supplierWebsite} placeholder="https://…" />
             </div>

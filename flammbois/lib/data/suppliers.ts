@@ -1,3 +1,4 @@
+import { ACTIVE_MARKETS } from "../launch";
 import { query, queryOne } from "../db/client";
 import type { MarketId } from "../markets";
 import { camelize, camelizeAll } from "./util";
@@ -28,8 +29,8 @@ export async function listSuppliers(market?: MarketId): Promise<Supplier[]> {
        (select count(*)::int from products p where p.supplier_id = s.id and p.active) as product_count,
        (select coalesce(sum(coalesce(p.cost_cents,0) * i.quantity), 0)::float8 from products p join inventory i on i.product_id = p.id
           where p.supplier_id = s.id and i.track_stock) as stock_value_cents
-     from suppliers s where ($1::text is null or s.market_id = $1) order by s.market_id, s.name`,
-    [market ?? null],
+     from suppliers s where ($1::text is null or s.market_id = $1) and s.market_id = any($2::text[]) order by s.market_id, s.name`,
+    [market ?? null, ACTIVE_MARKETS],
   );
   return camelizeAll<Supplier>(rows);
 }
