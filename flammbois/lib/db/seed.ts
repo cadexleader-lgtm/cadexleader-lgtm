@@ -27,6 +27,10 @@ const TAX_NOTES = {
   },
 } as const;
 
+// Flammbois contacts (WhatsApp, SMS, calls and e-mail), editable in Administration → Réglages.
+const FLAMMBOIS_CONTACT = { phone: "+49 163 4503566", email: "flammbois@gmail.com" };
+const DEFAULT_CONTACT: Partial<Record<string, { phone: string; email: string }>> = { fr: FLAMMBOIS_CONTACT, de: FLAMMBOIS_CONTACT };
+
 const HOURS = {
   ca: { fr: "Lundi au samedi, 8 h – 19 h (heure de l'Est)", en: "Monday to Saturday, 8 a.m. – 7 p.m. (Eastern Time)" },
   us: { fr: "Lundi au samedi, 8 h – 19 h (heure de l'Est)", en: "Monday to Saturday, 8 a.m. – 7 p.m. (Eastern Time)" },
@@ -101,9 +105,9 @@ async function seedMarkets(q: Queryable) {
         m.defaultLang,
         json(m.languages),
         m.timeZone,
-        process.env[`WHATSAPP_${envKey}`] || null,
-        process.env[`CONTACT_EMAIL_${envKey}`] || process.env.CONTACT_EMAIL || null,
-        process.env[`CONTACT_PHONE_${envKey}`] || null,
+        process.env[`WHATSAPP_${envKey}`] || DEFAULT_CONTACT[id]?.phone || null,
+        process.env[`CONTACT_EMAIL_${envKey}`] || process.env.CONTACT_EMAIL || DEFAULT_CONTACT[id]?.email || null,
+        process.env[`CONTACT_PHONE_${envKey}`] || DEFAULT_CONTACT[id]?.phone || null,
         json(HOURS[id]),
         id === "fr" || id === "de",
         json(TAX_NOTES[id]),
@@ -239,7 +243,7 @@ async function seedSettings(q: Queryable) {
       publisher: "",
       host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA",
       mediator: "",
-      email: process.env.CONTACT_EMAIL ?? "",
+      email: process.env.CONTACT_EMAIL ?? FLAMMBOIS_CONTACT.email,
     },
     social: { instagram: "", facebook: "", linkedin: "", youtube: "", tiktok: "" },
   };
