@@ -134,9 +134,9 @@ export const en: Dict = {
       },
       {
         kicker: "Delivery",
-        title: "Delivered to your door, *free*.",
-        text: "Free delivery in our service areas. The date is agreed with you and the wood unloaded as close as possible to your access.",
-        cta: "Check my address",
+        title: "Clear delivery terms for *your address*.",
+        text: "Delivery is free above the threshold shown in our service areas. Check your ZIP or postal code; any applicable fee appears on the pro forma invoice before payment.",
+        cta: "Check my area",
         secondary: "FAQ",
       },
     ],

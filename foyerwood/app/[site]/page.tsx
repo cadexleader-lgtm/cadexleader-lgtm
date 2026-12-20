@@ -18,13 +18,28 @@ import { ACTIVE_SITE_IDS, fallbackSite } from "@/lib/launch";
 import { fmt, formatMoney, formatNumber, loc } from "@/lib/format";
 import { formatLabel } from "@/lib/product-format";
 import { estimateHeatingNeeds } from "@/lib/calculator";
+import { homeSeoFor } from "@/lib/home-seo";
 
 export async function generateMetadata({ params }: SiteParams): Promise<Metadata> {
   const { site: id } = await params;
-  const { t, site } = await loadSite(id);
+  const { site } = await loadSite(id);
+  const seo = homeSeoFor(site.market, site.lang);
   return {
-    title: { absolute: t.meta.title },
-    description: t.meta.description,
+    title: { absolute: seo.title },
+    description: seo.description,
+    openGraph: {
+      title: seo.title,
+      description: seo.description,
+      url: site.prefix,
+      type: "website",
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Foyerwood" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: seo.title,
+      description: seo.description,
+      images: ["/og-image.jpg"],
+    },
     alternates: {
       canonical: site.prefix,
       languages: {

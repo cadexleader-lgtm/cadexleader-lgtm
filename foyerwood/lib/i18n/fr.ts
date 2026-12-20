@@ -134,9 +134,9 @@ export const fr = {
       },
       {
         kicker: "Livraison",
-        title: "Livré chez vous, *sans frais*.",
-        text: "Livraison offerte dans nos zones desservies. La date est convenue avec vous, le bois déchargé au plus près de votre accès.",
-        cta: "Vérifier mon adresse",
+        title: "Les conditions de livraison, selon *votre adresse*.",
+        text: "La livraison est offerte dès le seuil indiqué dans les zones desservies. Vérifiez votre code postal; tout frais éventuel figure sur la facture pro forma, avant paiement.",
+        cta: "Vérifier ma zone",
         secondary: "Questions fréquentes",
       },
     ],
