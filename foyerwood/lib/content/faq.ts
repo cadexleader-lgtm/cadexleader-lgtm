@@ -21,8 +21,8 @@ export function faqFor(market: MarketId, lang: Lang, ctx: Ctx): FaqGroup[] {
       ? `La livraison est gratuite dans nos zones desservies dès ${ctx.freeFrom} de commande. En dessous de ce montant, ou pour une adresse nécessitant un accès particulier, les frais éventuels figurent clairement sur votre facture pro forma, avant tout paiement.`
       : `Delivery is free in our service areas for orders from ${ctx.freeFrom}. Below that amount, or for an address with special access requirements, any fee is shown clearly on your pro forma invoice, before any payment.`
     : fr
-      ? "La livraison est gratuite dans nos zones desservies. Toute condition particulière figure sur votre facture pro forma, avant tout paiement."
-      : "Delivery is free in our service areas. Any special condition is shown on your pro forma invoice, before any payment.";
+      ? "Les frais de livraison éventuels sont confirmés sur votre facture pro forma avant tout paiement."
+      : "Any delivery charge is confirmed on your pro forma invoice before payment.";
 
   const units: Record<MarketId, FaqItem> = {
     fr: {

@@ -112,7 +112,7 @@ const TXT = {
     pay: {
       subject: "Order {ref} confirmed: you can now pay",
       body: "Good news: your order {ref} is confirmed and the wood is available.",
-      body2: "Amount due: {amount}, with the reference {pf}. The payment options (Interac e-Transfer, PayPal or bank transfer, as offered) and your pro forma invoice are on your order page.",
+      body2: "Amount due: {amount}, with the reference {pf}. The payment options currently available and your pro forma invoice are listed on your order page.",
       body3: "Please let us know once you have paid: we will then schedule the delivery.",
       cta: "View my order and pay",
     },

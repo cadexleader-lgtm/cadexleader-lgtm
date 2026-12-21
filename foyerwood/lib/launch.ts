@@ -1,7 +1,6 @@
-// Countries open to visitors. Launch: Canada only. To reopen the United States
-// and France later, set ACTIVE_MARKETS=ca,us,fr in Vercel (Settings →
-// Environment Variables) and redeploy — no code change needed.
-// Closed countries: their pages redirect to Canada and leave the sitemap,
+// Countries open to visitors. Launch priority: United States only by default.
+// ACTIVE_MARKETS can explicitly override this list (for example, ca,us,fr).
+// Closed countries: their pages redirect to the first active market and leave the sitemap,
 // the country menu and hreflang tags. The administration keeps every country.
 import type { MarketId } from "./markets";
 import { SITES, SITE_IDS, type Site, type SiteId } from "./sites";
@@ -13,7 +12,7 @@ function parse(v: string | undefined): MarketId[] {
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter((s): s is MarketId => (ALL as string[]).includes(s));
-  return list.length ? Array.from(new Set(list)) : ["ca"];
+  return list.length ? Array.from(new Set(list)) : ["us"];
 }
 
 export const ACTIVE_MARKETS: MarketId[] = parse(process.env.ACTIVE_MARKETS);

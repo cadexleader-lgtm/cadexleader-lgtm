@@ -193,8 +193,8 @@ async function seedZones(q: Queryable, suppliers: Record<string, string>) {
     await q.query(
       `insert into delivery_zones (market_id, supplier_id, name, region_codes, excluded_postal_prefixes, free_delivery,
          free_delivery_min_cents, lead_time_days_min, lead_time_days_max, remote_area_note)
-       values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb,true,$6,$7,$8,$9::text::jsonb)`,
-      [z.market, suppliers[z.market], z.name, json(z.regions), json(z.excluded), z.freeMin, z.leadMin, z.leadMax, json(z.remote)],
+       values ($1,$2,$3,$4::text::jsonb,$5::text::jsonb,$6,$7,$8,$9,$10::text::jsonb)`,
+      [z.market, suppliers[z.market], z.name, json(z.regions), json(z.excluded), z.freeDelivery ?? true, z.freeMin, z.leadMin, z.leadMax, json(z.remote)],
     );
   }
 }

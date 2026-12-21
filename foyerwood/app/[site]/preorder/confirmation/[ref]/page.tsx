@@ -48,7 +48,7 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
   const stage = stageOf(order.status);
   const stepIndex = customerStepIndex(order.status);
   const dueCents = quote ? quotationTotal(quote) : order.subtotalCents - (order.discountCents ?? 0);
-  const pay = paymentMethods(billing, dueCents, order.currency);
+  const pay = paymentMethods(billing, dueCents, order.currency, order.marketId);
   const due = money(site, quote ? quotationTotal(quote) : order.subtotalCents - (order.discountCents ?? 0), order.currency);
   const pfPath = pf ? `/documents/proforma/${encodeURIComponent(pf)}?t=${encodeURIComponent(tk)}` : null;
   const c = t.confirmation;

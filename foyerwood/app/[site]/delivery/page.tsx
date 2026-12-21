@@ -44,18 +44,23 @@ export default async function DeliveryPage({ params }: SiteParams) {
                     </p>
                     <p className="mt-3 text-sm leading-relaxed text-charcoal/85">{z.regionCodes.map((r) => regionName(site.market, r)).join(" · ")}</p>
                     <ul className="mt-4 space-y-1.5 text-sm text-stone">
-                      {z.freeDelivery && (
+                      {(z.freeDelivery || site.market === "us") && (
                         <li className="font-medium text-success">
-                          {z.freeDeliveryMinCents > 0 ? fmt(t.deliveryPage.freeFrom, { amount: money(site, z.freeDeliveryMinCents, market.currency) }) : t.deliveryPage.freeAlways}
+                          {site.market === "us" ? t.deliveryPage.freeAlways : z.freeDeliveryMinCents > 0 ? fmt(t.deliveryPage.freeFrom, { amount: money(site, z.freeDeliveryMinCents, market.currency) }) : t.deliveryPage.freeAlways}
                         </li>
                       )}
-                      {z.leadTimeDaysMin != null && z.leadTimeDaysMax != null && <li>{fmt(t.deliveryPage.lead, { min: z.leadTimeDaysMin, max: z.leadTimeDaysMax })}</li>}
+                      {site.market === "us" ? <li>{t.preorder.delivery.standardUsLead}</li> : z.leadTimeDaysMin != null && z.leadTimeDaysMax != null && <li>{fmt(t.deliveryPage.lead, { min: z.leadTimeDaysMin, max: z.leadTimeDaysMax })}</li>}
                       {z.excludedPostalPrefixes.length > 0 && <li>{fmt(t.deliveryPage.excluded, { list: z.excludedPostalPrefixes.join(", ") })}</li>}
                       {loc(z.remoteAreaNote, site.lang) && <li>{loc(z.remoteAreaNote, site.lang)}</li>}
                     </ul>
                   </div>
                 ))}
               </div>
+            )}
+            {site.market === "us" && (
+              <p className="mt-4 rounded-xl bg-wood-100/60 p-5 text-sm leading-relaxed text-charcoal/85 ring-1 ring-wood/20">
+                {t.deliveryPage.usTimingNotice}
+              </p>
             )}
           </section>
           <section>

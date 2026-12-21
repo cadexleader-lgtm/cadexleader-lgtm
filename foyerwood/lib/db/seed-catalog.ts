@@ -435,7 +435,7 @@ export const SEED_SUPPLIERS: Array<{
   leadMax: number;
 }> = [
   { market: "ca", name: "Fournisseur partenaire — Québec", city: "", region: "QC", leadMin: 3, leadMax: 7 },
-  { market: "us", name: "Partner supplier — Northeast", city: "", region: "NY", leadMin: 3, leadMax: 7 },
+  { market: "us", name: "Partner supplier — Northeast", city: "", region: "NY", leadMin: 2, leadMax: 6 },
   { market: "fr", name: "Fournisseur partenaire — France", city: "", region: "45", leadMin: 5, leadMax: 10 },
 ];
 
@@ -444,6 +444,7 @@ export const SEED_ZONES: Array<{
   name: string;
   regions: string[];
   excluded: string[];
+  freeDelivery?: boolean;
   freeMin: number;
   leadMin: number;
   leadMax: number;
@@ -461,7 +462,7 @@ export const SEED_ZONES: Array<{
     remote: { fr: "Le Nord de l'Ontario (codes en P) n'est pas desservi.", en: "Northern Ontario (P postal codes) is not served." },
   },
   {
-    market: "us", name: "Northeast", regions: ["NY", "VT", "NH", "MA", "CT", "RI", "NJ", "PA", "ME"], excluded: ["005", "063"], freeMin: 15000, leadMin: 3, leadMax: 7,
+    market: "us", name: "Northeast", regions: ["NY", "VT", "NH", "MA", "CT", "RI", "NJ", "PA", "ME"], excluded: ["005", "063"], freeDelivery: true, freeMin: 0, leadMin: 5, leadMax: 6,
     remote: { en: "Islands and areas without truck access may require a specific quote." },
   },
   {

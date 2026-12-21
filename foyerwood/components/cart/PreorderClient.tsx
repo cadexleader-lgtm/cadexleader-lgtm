@@ -51,6 +51,7 @@ export function PreorderClient(p: Props) {
   const [state, action, submitting] = useActionState<FormState, FormData>(submitPreorderAction, { status: "idle" });
   const [values, setValues] = useState<Record<string, string>>({});
   const postal = values.postalCode ?? "";
+  const [deliverySpeed, setDeliverySpeed] = useState<"standard" | "express">("standard");
   const [delivery, setDelivery] = useState<DeliveryCheckResult | null>(null);
   const [checking, setChecking] = useState(false);
   const checkSeq = useRef(0);
@@ -168,6 +169,7 @@ export function PreorderClient(p: Props) {
       <input type="hidden" name="site" value={p.siteId} />
       <input type="hidden" name="lines" value={JSON.stringify(lines.map((l) => ({ id: l.id, qty: l.qty })))} />
       <input type="hidden" name="calculationId" value={cart.calculationId ?? ""} />
+      <input type="hidden" name="deliverySpeed" value={deliverySpeed} />
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
       <div className="space-y-8">
@@ -278,6 +280,19 @@ export function PreorderClient(p: Props) {
                 )}
               </div>
             ) : null}
+            {p.market === "us" && delivery?.ok && (
+              <fieldset className="mt-4 space-y-2 border-t border-line pt-3">
+                <legend className="text-sm font-semibold text-forest">{t.deliveryOptionTitle}</legend>
+                <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-3 text-sm ring-1 ring-line">
+                  <input type="radio" checked={deliverySpeed === "standard"} onChange={() => setDeliverySpeed("standard")} className="mt-1 accent-pine" />
+                  <span><strong>{t.standardDeliveryOption}</strong><span className="block text-stone">{t.standardDeliveryHelp}</span></span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-3 text-sm ring-1 ring-line">
+                  <input type="radio" checked={deliverySpeed === "express"} onChange={() => setDeliverySpeed("express")} className="mt-1 accent-pine" />
+                  <span><strong>{t.expressDeliveryOption}</strong><span className="block text-stone">{t.expressDeliveryHelp}</span></span>
+                </label>
+              </fieldset>
+            )}
           </div>
         </section>
       </div>
@@ -323,7 +338,9 @@ export function PreorderClient(p: Props) {
             )}
             <div className="flex justify-between border-t border-line pt-3">
               <span className="text-stone">{t.deliveryLine}</span>
-              <span className="font-medium text-success">{delivery?.ok && delivery.free ? t.deliveryFree : delivery?.ok ? t.deliveryQuoted : "—"}</span>
+              <span className={`text-right font-medium ${delivery?.ok && deliverySpeed === "standard" ? "text-success" : "text-stone"}`}>
+                {delivery?.ok && p.market === "us" && deliverySpeed === "express" ? t.expressDeliverySummary : delivery?.ok && delivery.free ? t.deliveryFree : delivery?.ok ? t.deliveryQuoted : "—"}
+              </span>
             </div>
             <div className="flex justify-between">
               <span className="text-stone">{t.taxNote}</span>

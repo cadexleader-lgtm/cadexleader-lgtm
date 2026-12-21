@@ -138,7 +138,7 @@ export function ProformaDocument({
   const discount = order.discountCents ?? 0;
   const adjustment = quotation.amountCents - (linesTotal - discount);
   const total = quotation.amountCents + quotation.deliveryCents + quotation.taxCents;
-  const pay = paymentMethods(billing ?? undefined, total, quotation.currency);
+  const pay = paymentMethods(billing ?? undefined, total, quotation.currency, order.marketId);
   const sellerName = company.legalName || company.tradeName || "Foyerwood";
   const contactEmail = market.contactEmail || company.email;
 

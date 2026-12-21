@@ -10,6 +10,8 @@ Foyerwood est une plateforme de **précommande** de bois de chauffage, bois séc
 | 🇺🇸 États-Unis | `/us` | Anglais | USD | full cord, face cord, rick, cubic foot, pallet, big bag, net bag, bag, box |
 | 🇫🇷 France | `/fr` | Français | EUR | stère, mètre cube apparent, palette, big bag, filet, sac, carton |
 
+Par défaut, **seuls les États-Unis sont ouverts aux visiteurs**. La variable `ACTIVE_MARKETS` peut remplacer cette sélection si elle est définie explicitement dans l’environnement de déploiement. La couverture US initiale reste limitée à la zone Nord-Est configurée dans l’administration; aucune couverture nationale n'est présumée.
+
 Le site **n'encaisse aucun paiement** : le client envoie une précommande, reçoit une référence unique (`FW-CA-2026-000125`) et un message WhatsApp prérempli. L'équipe vérifie la commande, envoie une facture pro forma, **vérifie le virement**, puis organise la livraison.
 
 ---
@@ -60,6 +62,7 @@ Tout se fait depuis le tableau de bord Vercel : hébergement, base de données P
    - `SESSION_SECRET` : 48 caractères aléatoires (`openssl rand -base64 48`)
    - `ADMIN_EMAIL` et `ADMIN_PASSWORD` : votre accès à l'administration (12 caractères minimum)
    - facultatif : `NEXT_PUBLIC_SITE_URL`. Sans cette variable, le site utilise automatiquement l'adresse de production Vercel (`…vercel.app`, puis votre domaine dès qu'il est ajouté). Si vous la renseignez, mettez l'adresse réelle du site, sinon le sitemap pointera vers une adresse qui ne répond pas.
+   - facultatif : `ACTIVE_MARKETS` remplace la sélection par défaut (États-Unis seulement); par exemple `us` ou `ca,us,fr`. Vérifiez cette variable sur Vercel avant d'annoncer le marché US, car une ancienne valeur peut conserver un autre marché.
    - facultatif : `WHATSAPP_CA`, `WHATSAPP_US`, `WHATSAPP_FR`, `CONTACT_EMAIL` (modifiables ensuite dans l'admin)
 5. **Déployer**. À la première visite, le site crée automatiquement les tables, le catalogue de départ et votre compte administrateur.
 
@@ -89,7 +92,7 @@ Le tableau de bord affiche une liste « À faire » qui reprend ces points.
 2. **Réglages → entreprise** : raison sociale, adresse, immatriculation, numéros de taxes, directeur de publication, médiateur (France). Ces données alimentent les mentions légales et les CGV.
 3. **Fournisseurs** : les trois fiches de départ sont à compléter (coordonnées, délais, conditions).
 4. **Produits** : le catalogue de départ est organisé **par essence × conditionnement** (Chêne, Hêtre, Bouleau, Érable, Frêne, Pin × vrac, palette, big bag, filet, sac, carton = 36 produits par pays, plus granulés, briquettes, allumage et accessoires). Les **prix, tarifs d'achat et caractéristiques sont indicatifs** et doivent être remplacés par ceux de vos fournisseurs. L'érable est désactivé en France (activable dans l'admin).
-5. **Zones de livraison** : les zones de départ (Québec et Est de l'Ontario, Nord-Est des États-Unis, Île-de-France et Centre-Val de Loire) et le seuil de livraison gratuite (150) sont des hypothèses à ajuster.
+5. **Zones de livraison** : les zones de départ (Québec et Est de l'Ontario, Nord-Est des États-Unis, Île-de-France et Centre-Val de Loire) sont des hypothèses à ajuster. Pour la zone US configurée uniquement, la livraison standard est affichée gratuite avec une estimation de 5–6 jours; l'express (~2 jours) commence à 50 USD, avec un montant final à confirmer selon le ZIP avant paiement. Les données d'une base déjà initialisée ne sont pas mises à jour par les seeds.
 6. **Textes légaux** : les pages CGV, confidentialité, livraison, annulation, réclamations, mentions légales et sécurité sont une base solide adaptée au modèle de précommande. Elles **doivent être relues par un juriste** dans chaque pays (droit de la consommation, taxes, étiquetage des combustibles).
 7. **Photos** : voir [`docs/photos-produits.md`](docs/photos-produits.md). Une photo par combinaison essence × conditionnement, nommée `<essence>-<conditionnement>.webp` et déposée dans `public/images/products/`, est utilisée automatiquement. Les produits sans photo affichent une illustration propre à leur essence et à leur conditionnement. Les photos d'ambiance sont dans `public/images/ambiance/` et `public/images/photos/` (plaques floutées). Vérifiez que vous détenez les droits d'utilisation commerciale de chaque image (plusieurs semblent provenir de Pinterest) et privilégiez des photos paysage d'au moins 1920 px de large pour le diaporama.
 

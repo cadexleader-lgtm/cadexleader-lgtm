@@ -82,7 +82,7 @@ Les prix sont indiqués en ${market === "fr" ? "euros, toutes taxes comprises (T
 
 ## 5. Paiement
 
-Le paiement s'effectue par l'un des moyens indiqués sur la facture pro forma (**virement Interac**, **PayPal** ou **virement bancaire**), uniquement vers les coordonnées qui y figurent. Une commande n'est jamais considérée comme payée sur simple déclaration : elle l'est uniquement après réception et vérification des fonds. Foyerwood ne vous demandera jamais de payer par un autre moyen ou sur un autre compte.
+Le paiement s'effectue uniquement par l'un des moyens effectivement indiqués sur la facture pro forma, et vers les coordonnées qui y figurent. Une commande n'est jamais considérée comme payée sur simple déclaration : elle l'est uniquement après réception et vérification des fonds. Foyerwood ne vous demandera jamais de payer par un autre moyen ou sur un autre compte.
 
 ## 6. Livraison
 
@@ -157,9 +157,9 @@ Vous pouvez demander l'accès, la rectification, l'effacement de vos données, v
 
 Nous livrons dans les zones couvertes par notre fournisseur partenaire ${market === "fr" ? "en France" : market === "ca" ? "au Canada" : "aux États-Unis"}. La liste des ${market === "fr" ? "départements" : market === "ca" ? "provinces" : "États"} desservis et des secteurs exclus est publiée sur la page Livraison, et le site vérifie votre code postal **avant** l'envoi de la précommande.
 
-## Livraison gratuite
+## Frais de livraison
 
-${c.freeFrom ? `La livraison est gratuite dès **${c.freeFrom}** de commande dans les zones desservies.` : "La livraison est gratuite dans les zones desservies."} Pour une commande inférieure à ce montant, une zone éloignée ou un accès particulier, les éventuels frais sont indiqués sur la facture pro forma, avant tout paiement.
+${market === "us" ? "La livraison standard est gratuite dans les zones desservies ; le délai estimé est de 5 à 6 jours après confirmation du paiement. Une option express d'environ 2 jours est proposée à partir de 50 $ US. Son montant exact dépend du ZIP et de la localisation et figure sur la facture pro forma avant paiement." : c.freeFrom ? `La livraison est gratuite dès **${c.freeFrom}** de commande dans les zones desservies. Pour toute commande inférieure à ce seuil, les éventuels frais sont indiqués sur la facture pro forma avant paiement.` : "Les éventuels frais de livraison, notamment pour les zones éloignées ou les accès particuliers, sont confirmés sur la facture pro forma avant tout paiement."}
 
 ## Délais
 
@@ -233,7 +233,7 @@ Plateforme européenne de règlement en ligne des litiges : https://ec.europa.eu
 ## Qui fait quoi
 
 - **Vente et relation client :** ${name} présente les produits, reçoit les précommandes, émet la facture pro forma et reste votre interlocuteur du début à la fin, y compris en cas de problème ou de remboursement.
-- **Paiement :** par virement Interac, PayPal ou virement bancaire, uniquement vers les coordonnées indiquées sur votre facture pro forma${c.beneficiary?.trim() ? ` (titulaire : **${c.beneficiary.trim()}**)` : ""}.
+- **Paiement :** par l'un des moyens indiqués sur votre facture pro forma, uniquement vers les coordonnées qui y figurent${c.beneficiary?.trim() ? ` (titulaire : **${c.beneficiary.trim()}**)` : ""}.
 - **Approvisionnement et livraison :** ${supplierText(co, true) ? `le bois est fourni, préparé et livré par notre fournisseur partenaire ${supplierText(co, true)}.` : "le bois est fourni, préparé et livré par notre fournisseur partenaire."} ${name} ne possède pas d'entrepôt.
 
 ## Propriété intellectuelle
@@ -290,7 +290,7 @@ Prices are shown in ${market === "ca" ? (c.pricesIncludeTax ? "Canadian dollars,
 
 ## 5. Payment
 
-Payment is made using one of the methods shown on the pro forma invoice (**Interac e-Transfer**, **PayPal** or **bank transfer**), only to the details shown there. An order is never considered paid on the customer's word alone: only once the funds have been received and verified. Foyerwood will never ask you to pay by another method or to another account.
+Payment is made only using a method actually listed on the pro forma invoice, and only to the details shown there. An order is never considered paid on the customer's word alone: only once the funds have been received and verified. Foyerwood will never ask you to pay by another method or to another account.
 
 ## 6. Delivery
 
@@ -365,13 +365,19 @@ You can ask to access, correct or delete your data, object to its processing or 
 
 We deliver within the areas covered by our partner supplier ${market === "ca" ? "in Canada" : "in the United States"}. The list of ${market === "ca" ? "provinces" : "states"} served and excluded areas is published on the Delivery page, and the site checks your ZIP or postal code **before** you send your pre-order.
 
-## Free delivery
+## Delivery charges
 
-${c.freeFrom ? `Delivery is free for orders from **${c.freeFrom}** in our service areas.` : "Delivery is free in our service areas."} Below that amount, for remote areas or special access, any fee is shown on the pro forma invoice before any payment.
+${market === "us" ? "Standard delivery is free in our service areas, with an estimated 5–6 day lead time after payment confirmation. Express delivery, about 2 days, is available from $50 USD. The exact amount depends on your ZIP and location and will appear on the pro forma invoice before payment." : c.freeFrom ? `Delivery is free for orders from **${c.freeFrom}** in our service areas. For orders below that threshold, any charge is shown on the pro forma invoice before payment.` : "Any delivery charge, including for remote areas or special access, is confirmed on the pro forma invoice before payment."}
 
 ## Lead times
 
-The estimated lead time is shown when your address is checked. The delivery date is agreed with you after payment confirmation. Peak periods (early winter) can extend lead times.
+The estimated lead time is shown when your ZIP code is checked and confirmed with the partner supplier before payment. A 2–3 day window may be available when a supplier is close to your address, subject to availability and confirmation. Peak periods (early winter) can extend lead times.
+
+${market === "us" ? `## If there is a delay
+
+If a delay arises, we will contact you promptly with the revised delivery estimate and ask for your agreement. Any agreed extension will be limited to up to 7 additional days. If we cannot meet that revised estimate, we will contact you to arrange next steps, including a refund of any amount paid where required by law.
+
+` : ""}## Access
 
 ## Access
 
@@ -435,7 +441,7 @@ ${co.host.trim()}
 ## Who does what
 
 - **Sales and customer service:** ${name} presents the products, receives pre-orders, issues the pro forma invoice and remains your contact from start to finish, including if there is a problem or a refund.
-- **Payment:** by Interac e-Transfer, PayPal or bank transfer, only to the details shown on your pro forma invoice${c.beneficiary?.trim() ? ` (account holder: **${c.beneficiary.trim()}**)` : ""}.
+- **Payment:** by one of the methods listed on your pro forma invoice, only to the details shown there${c.beneficiary?.trim() ? ` (account holder: **${c.beneficiary.trim()}**)` : ""}.
 - **Supply and delivery:** ${supplierText(co, false) ? `the wood is supplied, prepared and delivered by our partner supplier ${supplierText(co, false)}.` : "the wood is supplied, prepared and delivered by our partner supplier."} ${name} does not own a warehouse.
 
 ## Intellectual property

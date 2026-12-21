@@ -1,6 +1,7 @@
 // Payment methods shown to the customer once the order is confirmed
 // (order page, pro forma, e-mails). Values come from Administration → Réglages.
 import type { BillingSettings } from "./data/settings";
+import type { MarketId } from "./markets";
 
 export interface PaymentMethods {
   interac: string | null;
@@ -20,8 +21,8 @@ export function paypalLink(handle: string | null, amountCents: number, currency:
   return `https://paypal.me/${encodeURIComponent(handle)}/${(amountCents / 100).toFixed(2)}${currency}`;
 }
 
-export function paymentMethods(b: BillingSettings | undefined, amountCents: number, currency: string): PaymentMethods {
-  const interac = b?.interacRecipient?.trim() || null;
+export function paymentMethods(b: BillingSettings | undefined, amountCents: number, currency: string, market: MarketId): PaymentMethods {
+  const interac = market === "ca" ? b?.interacRecipient?.trim() || null : null;
   const ppEmail = b?.paypalEmail?.trim() || null;
   const ppLink = paypalLink(paypalHandle(b?.paypalMe), amountCents, currency);
   const details = b?.bankDetails?.trim() || "";

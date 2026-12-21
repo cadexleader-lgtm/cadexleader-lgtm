@@ -170,14 +170,16 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
     };
   }
   const details: string[] = [];
-  if (check.freeDeliveryMinCents > 0 && !check.freeDelivery) {
+  if (site.market === "us") {
+    details.push(t.preorder.delivery.free, t.preorder.delivery.standardUsLead);
+  } else if (check.freeDeliveryMinCents > 0 && !check.freeDelivery) {
     details.push(fmt(t.preorder.delivery.freeFrom, { amount: new Intl.NumberFormat(site.locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(check.freeDeliveryMinCents / 100) }));
-  } else if (check.freeDelivery || ids.length === 0) {
-    details.push(check.freeDeliveryMinCents > 0 && ids.length === 0
-      ? fmt(t.preorder.delivery.freeFrom, { amount: new Intl.NumberFormat(site.locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(check.freeDeliveryMinCents / 100) })
-      : t.preorder.delivery.free);
+  } else if (check.freeDelivery) {
+    details.push(t.preorder.delivery.free);
+  } else if (check.freeDeliveryMinCents > 0 && ids.length === 0) {
+    details.push(fmt(t.preorder.delivery.freeFrom, { amount: new Intl.NumberFormat(site.locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(check.freeDeliveryMinCents / 100) }));
   }
-  if (check.leadTimeDaysMin != null && check.leadTimeDaysMax != null) {
+  if (site.market !== "us" && check.leadTimeDaysMin != null && check.leadTimeDaysMax != null) {
     details.push(fmt(t.preorder.delivery.lead, { min: check.leadTimeDaysMin, max: check.leadTimeDaysMax }));
   }
   return {
@@ -185,7 +187,7 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
     message: fmt(t.preorder.delivery.ok, { region: regionName(site.market, check.region ?? "") }),
     details,
     blockedProductIds: [],
-    free: check.freeDelivery,
+    free: site.market === "us" || check.freeDelivery,
   };
 }
 
@@ -222,6 +224,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
   const postalCode = str(fd, "postalCode");
   const city = str(fd, "city");
   const instructions = str(fd, "instructions").slice(0, 1000);
+  const deliverySpeed = site.market === "us" && str(fd, "deliverySpeed") === "express" ? "express" : "standard";
   if (fullName.length < 2 || fullName.length > 120) fieldErrors.fullName = e.fullName;
   if (!z.email().safeParse(email).success) fieldErrors.email = e.email;
   if (!PHONE.test(phone) || phone.replace(/\D/g, "").length < 8) fieldErrors.phone = e.phone;
@@ -294,6 +297,9 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       fieldErrors: { postalCode: t.preorder.delivery.reasons[delivery.reason ?? "region_not_served"] },
     };
   }
+  const savedDeliveryInstructions = deliverySpeed === "express"
+    ? [`Requested delivery option: Express (~2 days). Fee starts at $50 USD; exact amount varies by ZIP/location and must be confirmed on the pro forma invoice before payment.`, instructions].filter(Boolean).join("\n\n").slice(0, 1000)
+    : instructions || null;
 
   // Launch offer: a fixed discount per cord for the first orders (added after the delivery check,
   // as a negative line so it appears on the pro forma).
@@ -325,7 +331,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       postalCode: formatPostalCode(site.market, postalCode),
       city,
       region: delivery.region,
-      instructions: instructions || null,
+      instructions: savedDeliveryInstructions,
     },
     items,
     deliveryZoneId: delivery.zones[0]?.id ?? null,
@@ -334,7 +340,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
     discountPercent: promo.discountPercent,
     proforma: {
       validityDays: billing?.validityDays ?? 14,
-      deliveryFree: delivery.freeDelivery,
+      deliveryFree: (site.market === "us" && deliverySpeed === "standard") || delivery.freeDelivery,
       deliveryNote: t.confirmation.proformaDeliveryNote,
     },
   });
