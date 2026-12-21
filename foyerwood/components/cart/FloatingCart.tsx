@@ -40,7 +40,8 @@ export function FloatingCart({
     const target = btnRef.current?.getBoundingClientRect();
     const origin = lastAdded.origin;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !origin || !target || typeof document.body.animate !== "function") {
+    const compactViewport = window.matchMedia("(max-width: 1023px)").matches;
+    if (compactViewport || reduce || !origin || !target || target.width === 0 || typeof document.body.animate !== "function") {
       land();
       return;
     }
@@ -95,7 +96,7 @@ export function FloatingCart({
         {announce}
       </p>
       {!hidden && (
-        <div className={`floating-cart fixed bottom-4 right-4 z-[60] sm:bottom-8 sm:right-8 ${drawerOpen ? "pointer-events-none opacity-0" : "animate-pop-in"} transition-opacity`}>
+        <div className={`floating-cart fixed bottom-4 right-4 z-[60] hidden sm:bottom-8 sm:right-8 lg:block ${drawerOpen ? "pointer-events-none opacity-0" : "animate-pop-in"} transition-opacity`}>
           <button
             ref={btnRef}
             type="button"

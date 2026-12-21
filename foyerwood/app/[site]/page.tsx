@@ -94,27 +94,30 @@ export default async function HomePage({ params }: SiteParams) {
   const sampleUnit = t.calculator.result.units[sampleResult.unit as keyof typeof t.calculator.result.units];
   const steps = t.calculator.steps;
 
-  const slide = (i: number, image: string, position: string, href: string, secondaryHref: string): Slide => {
-    const { secondary, ...rest } = t.home.slides[i];
-    return { ...rest, image, position, href, secondary: { label: secondary, href: secondaryHref } };
-  };
+  const heroCopy = t.home.slides[0];
   const slides: Slide[] = [
-    slide(0, "/images/ambiance/cabin-stove.webp", "50% 40%", routePath(site, "shop"), routePath(site, "calculator")),
-    slide(1, "/images/ambiance/living-room-fireplace.webp", "50% 56%", routePath(site, "calculator"), routePath(site, "faq")),
-    slide(2, "/images/ambiance/crate-driveway.webp", "55% 60%", routePath(site, "delivery"), routePath(site, "faq")),
+    {
+      kicker: heroCopy.kicker,
+      title: heroCopy.title,
+      text: heroCopy.text,
+      cta: heroCopy.cta,
+      secondary: { label: heroCopy.secondary, href: routePath(site, "calculator") },
+      image: "/images/ambiance/crate-driveway.webp",
+      alt: t.home.hero.photoAlt,
+      position: "68% 50%",
+      href: routePath(site, "shop"),
+    },
   ];
 
   const underline = "text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-[6px] transition hover:decoration-forest";
 
   return (
     <>
-      <HeroSlider slides={slides} labels={{ prev: t.common.previous, next: t.common.next, slide: t.common.slide, pause: t.common.pause, play: t.common.play }} mascot={{ src: "/illustrations/foyo.svg", bubble: t.home.heroMascot }}
+      <HeroSlider
+        slides={slides}
         assurances={[
-          { icon: "check", text: t.marketing.zeroToday.replace("{zero}", formatMoney(0, market.currency, site.locale)) },
-          { icon: "check", text: t.marketing.payAfter },
-          ...(stats.count > 0 && stats.average != null
-            ? [{ icon: "star" as const, text: fmt(stats.count === 1 ? t.marketing.reviewsOne : t.marketing.reviews, { avg: formatNumber(stats.average, site.locale, 1), n: stats.count }) }]
-            : []),
+          { text: t.marketing.zeroToday.replace("{zero}", formatMoney(0, market.currency, site.locale)) },
+          { text: t.marketing.payAfter },
         ]}
       />
 

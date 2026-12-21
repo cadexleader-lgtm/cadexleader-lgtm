@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Calculator, Check, ChevronDown, Globe, Menu, PackageSearch, Phone, Search, ShoppingBasket, Truck, X } from "lucide-react";
+import { Calculator, Check, ChevronDown, Globe, Home, Menu, PackageSearch, Phone, Search, ShoppingBasket, Store, Truck, X } from "lucide-react";
 import { Logo } from "@/components/art/Logo";
 import { useCart } from "@/components/cart/CartProvider";
 
@@ -63,7 +63,9 @@ export function Header(p: HeaderProps) {
   const [siteOpen, setSiteOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [bump, setBump] = useState(false);
+  const [focusSearch, setFocusSearch] = useState(false);
   const siteRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const prevCount = useRef(count);
 
   useEffect(() => {
@@ -87,6 +89,15 @@ export function Header(p: HeaderProps) {
     setMenuOpen(false);
     setSiteOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen || !focusSearch) return;
+    const timer = window.setTimeout(() => {
+      searchInputRef.current?.focus();
+      setFocusSearch(false);
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [focusSearch, menuOpen]);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
@@ -129,6 +140,13 @@ export function Header(p: HeaderProps) {
     router.push(q ? `${p.shopHref}?q=${encodeURIComponent(q)}` : p.shopHref);
   };
 
+  const mobileItems = [
+    { href: p.homeHref, label: p.labels.home, Icon: Home },
+    { href: p.shopHref, label: p.labels.shop, Icon: Store },
+    { href: p.calculatorHref, label: p.labels.calculator, Icon: Calculator },
+    { href: p.preorderHref, label: p.labels.cart, Icon: ShoppingBasket, cart: true },
+  ];
+
   const cartButton = (compact = false) => (
     <button
       type="button"
@@ -151,7 +169,7 @@ export function Header(p: HeaderProps) {
 
       {/* Utility bar */}
       <div className="bg-forest-950 text-[0.8rem] text-cream/80">
-        <div className="container-page flex h-11 items-center justify-between gap-4">
+        <div className="container-page flex h-9 items-center justify-between gap-4 sm:h-11">
           <div className="flex min-w-0 flex-1 items-center gap-5">
             {p.contact.phone && (
               <a href={`tel:${p.contact.phone.replace(/\s/g, "")}`} className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap hover:text-cream lg:flex">
@@ -198,7 +216,7 @@ export function Header(p: HeaderProps) {
 
       {/* Main header */}
       <header className={`sticky top-0 z-40 border-b bg-white/95 backdrop-blur-md transition-shadow duration-300 ${scrolled ? "border-line shadow-[0_8px_24px_-16px_rgb(22_21_21/0.35)]" : "border-wood/30"}`}>
-        <div className={`container-page flex items-center gap-6 transition-all duration-300 ${scrolled ? "h-16" : "h-20"}`}>
+        <div className={`container-page flex items-center gap-6 rounded-[22px] border border-line bg-white px-3 shadow-sm transition-all duration-300 ${scrolled ? "h-14 lg:h-16" : "h-16 lg:h-20"} lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:shadow-none`}>
           <Link href={p.homeHref} className="shrink-0" aria-label="Foyerwood">
             <Logo />
           </Link>
@@ -230,9 +248,18 @@ export function Header(p: HeaderProps) {
             </Link>
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:hidden">
-            <div className="sm:hidden">{cartButton(true)}</div>
-            <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-forest hover:bg-cream" onClick={() => setMenuOpen(true)} aria-label={p.labels.openMenu}>
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-forest transition hover:bg-cream"
+              onClick={() => { setFocusSearch(true); setMenuOpen(true); }}
+              aria-label={p.labels.search}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+            <button type="button" className="flex h-10 w-10 items-center justify-center rounded-full text-forest transition hover:bg-cream" onClick={() => setMenuOpen(true)} aria-label={p.labels.openMenu} aria-expanded={menuOpen} aria-controls="mobile-menu">
               <Menu className="h-6 w-6" />
             </button>
           </div>
@@ -242,7 +269,7 @@ export function Header(p: HeaderProps) {
       {menuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-forest-950/55 animate-fade-in" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col overflow-y-auto bg-cream shadow-2xl animate-fade-in">
+          <div id="mobile-menu" className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col overflow-y-auto bg-cream shadow-2xl animate-fade-in">
             <div className="flex h-[72px] items-center justify-between border-b border-line px-5">
               <Logo />
               <button type="button" onClick={() => setMenuOpen(false)} aria-label={p.labels.closeMenu} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white">
@@ -250,7 +277,7 @@ export function Header(p: HeaderProps) {
               </button>
             </div>
             <form onSubmit={onSearch} role="search" className="mx-5 mt-4 flex h-11 items-center overflow-hidden rounded-xl bg-white ring-1 ring-line">
-              <input name="q" type="search" placeholder={p.labels.searchPlaceholder} aria-label={p.labels.search} className="h-full flex-1 bg-transparent px-3 text-sm focus:outline-none" />
+              <input ref={searchInputRef} name="q" type="search" placeholder={p.labels.searchPlaceholder} aria-label={p.labels.search} className="h-full flex-1 bg-transparent px-3 text-sm focus:outline-none" />
               <button type="submit" aria-label={p.labels.search} className="flex h-full w-11 items-center justify-center bg-wood text-ink">
                 <Search className="h-4 w-4" />
               </button>
@@ -307,6 +334,30 @@ export function Header(p: HeaderProps) {
           </div>
         </div>
       )}
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-20px_rgb(22_21_21/0.45)] backdrop-blur-xl lg:hidden" aria-label="Mobile primary navigation">
+        <div className="container-page grid h-16 grid-cols-4 items-center gap-1">
+          {mobileItems.map(({ href, label, Icon, cart }) => {
+            const active = isActive(href);
+            const visibleCount = ready ? count : 0;
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                aria-label={cart ? p.labels.cartCount.replace("{n}", String(visibleCount)) : label}
+                className={`flex h-[3.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.66rem] font-medium leading-none transition-colors ${active ? "bg-cream text-forest" : "text-stone hover:bg-cream/70 hover:text-forest"}`}
+              >
+                <span className="relative">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {cart && <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-wood px-1 text-[0.58rem] font-bold leading-none text-ink">{visibleCount}</span>}
+                </span>
+                <span className="max-w-full truncate">{label}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </>
   );
 }
@@ -369,4 +420,3 @@ function PromoTicker({ messages }: { messages: string[] }) {
     </span>
   );
 }
-

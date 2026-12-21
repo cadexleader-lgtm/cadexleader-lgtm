@@ -217,6 +217,7 @@ export default async function SiteLayout({ children, params }: SiteParams & { ch
         {children}
       </main>
       <Footer ctx={ctx} articles={await listPublishedArticles(site.lang, site.market, 3)} />
+      <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden" />
       <FloatingCart
         products={drawerProducts.map(({ id, name, image }) => ({ id, name, image }))}
         hideOn={[routePath(site, "preorder")]}
