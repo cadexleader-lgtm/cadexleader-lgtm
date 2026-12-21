@@ -94,6 +94,7 @@ export interface PublicProduct {
   priceCents: number;
   compareAtCents: number | null;
   availability: Availability;
+  freightQuoteRequired?: boolean;
   energyKwh: number | null;
   supplierId?: never;
 }
@@ -116,6 +117,7 @@ export function toPublicProduct(p: Product, lang: Lang): PublicProduct {
     priceCents: p.priceCents,
     compareAtCents: p.compareAtCents,
     availability: availabilityOf(p),
+    freightQuoteRequired: p.sku?.startsWith("STOVE-") ?? false,
     energyKwh: productEnergyKwh(p),
   };
 }

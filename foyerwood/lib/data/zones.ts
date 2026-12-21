@@ -111,7 +111,7 @@ export function evaluateDelivery(
   market: MarketId,
   postalCode: string,
   zones: DeliveryZone[],
-  items: Array<{ productId: string; supplierId: string | null }> = [],
+  items: Array<{ productId: string; supplierId: string | null; freightQuoteRequired?: boolean }> = [],
   subtotalCents = 0,
 ): DeliveryCheck {
   const empty = {
@@ -138,12 +138,20 @@ export function evaluateDelivery(
 
   const used = new Map<string, DeliveryZone>();
   const blocked: string[] = [];
-  for (const item of items) {
+  const deliveryItems = items.filter((item) => !item.freightQuoteRequired);
+  const freightItems = items.filter((item) => item.freightQuoteRequired);
+  for (const item of deliveryItems) {
     const zone = covering.find(
       (z) => (z.supplierId === null || z.supplierId === item.supplierId) && !z.excludedProductIds.includes(item.productId),
     );
     if (zone) used.set(zone.id, zone);
     else blocked.push(item.productId);
+  }
+  const hasCoveredWoodOrder = deliveryItems.length > blocked.length && used.size > 0;
+  for (const item of freightItems) {
+    if (!hasCoveredWoodOrder || ![...used.values()].some((zone) => !zone.excludedProductIds.includes(item.productId))) {
+      blocked.push(item.productId);
+    }
   }
   const zonesUsed = items.length ? [...used.values()] : covering;
   const freeMin = Math.max(0, ...zonesUsed.map((z) => z.freeDeliveryMinCents));
@@ -155,7 +163,7 @@ export function evaluateDelivery(
     reason: blocked.length ? "product_excluded" : undefined,
     blockedProductIds: blocked,
     zones: zonesUsed,
-    freeDelivery: zonesUsed.length > 0 && zonesUsed.every((z) => z.freeDelivery) && subtotalCents >= freeMin,
+    freeDelivery: freightItems.length === 0 && zonesUsed.length > 0 && zonesUsed.every((z) => z.freeDelivery) && subtotalCents >= freeMin,
     freeDeliveryMinCents: freeMin,
     leadTimeDaysMin: leadMins.length ? Math.max(...leadMins) : null,
     leadTimeDaysMax: leadMaxs.length ? Math.max(...leadMaxs) : null,
@@ -166,7 +174,7 @@ export function evaluateDelivery(
 export async function checkDelivery(
   market: MarketId,
   postalCode: string,
-  items: Array<{ productId: string; supplierId: string | null }> = [],
+  items: Array<{ productId: string; supplierId: string | null; freightQuoteRequired?: boolean }> = [],
   subtotalCents = 0,
 ): Promise<DeliveryCheck> {
   return evaluateDelivery(market, postalCode, await listZones(market, true), items, subtotalCents);

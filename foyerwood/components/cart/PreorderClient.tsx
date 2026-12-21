@@ -50,6 +50,7 @@ export function PreorderClient(p: Props) {
   const cart = useCart();
   const [state, action, submitting] = useActionState<FormState, FormData>(submitPreorderAction, { status: "idle" });
   const [values, setValues] = useState<Record<string, string>>({});
+  const [stoveAddedNotice, setStoveAddedNotice] = useState("");
   const postal = values.postalCode ?? "";
   const [deliverySpeed, setDeliverySpeed] = useState<"standard" | "express">("standard");
   const [delivery, setDelivery] = useState<DeliveryCheckResult | null>(null);
@@ -72,6 +73,14 @@ export function PreorderClient(p: Props) {
   const lines = cart.lines
     .map((l) => ({ ...l, product: byId.get(l.id)! }))
     .filter((l) => l.product);
+  const hasStoveFreight = lines.some((l) => l.product.freightQuoteRequired);
+  const hasWoodFuel = lines.some((l) => l.product.categoryId !== "accessories");
+  const stoveSuggestions = hasWoodFuel
+    ? p.products.filter((product) => product.freightQuoteRequired && product.availability === "available" && !lines.some((l) => l.id === product.id))
+    : [];
+  useEffect(() => {
+    if (hasStoveFreight) setDeliverySpeed("standard");
+  }, [hasStoveFreight]);
   const subtotal = lines.reduce((s, l) => s + l.product.priceCents * l.qty, 0);
   const promo = evaluatePromotions(
     p.promotions,
@@ -91,6 +100,7 @@ export function PreorderClient(p: Props) {
   const lineError = (l: (typeof lines)[number]) => {
     const pr = l.product;
     if (pr.availability === "unavailable" || pr.availability === "out_of_stock") return t.unavailable;
+    if (pr.freightQuoteRequired && !hasWoodFuel) return t.errors.stoveRequiresWood;
     if (l.qty < pr.minQty) return t.belowMin.replace("{n}", String(pr.minQty)).replace("{unit}", pr.minQty > 1 ? pr.unitLabelPlural : pr.unitLabel);
     if (pr.maxQty != null && l.qty > pr.maxQty) return t.aboveMax.replace("{n}", String(pr.maxQty)).replace("{unit}", pr.unitLabelPlural);
     return null;
@@ -224,6 +234,36 @@ export function PreorderClient(p: Props) {
           </div>
         </section>
 
+        {stoveAddedNotice && <p role="status" className="rounded-xl bg-sage-100 px-4 py-3 text-sm text-pine">{stoveAddedNotice}</p>}
+        {stoveSuggestions.length > 0 && (
+          <section className="rounded-2xl border border-wood/20 bg-wood-100/30 p-5 sm:p-6">
+            <h2 className="font-display text-2xl text-forest">{t.stoveUpsellTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone">{t.stoveUpsellText}</p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {stoveSuggestions.map((product) => (
+                <article key={product.id} className="flex flex-col rounded-xl bg-white p-3 shadow-sm ring-1 ring-line">
+                  <Link href={`${p.productBase}/${product.slug}`} className="h-36 overflow-hidden rounded-lg">
+                    <ProductVisual image={product.image} alt={product.name} sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw" className="h-full w-full" />
+                  </Link>
+                  <Link href={`${p.productBase}/${product.slug}`} className="mt-3 font-semibold text-forest hover:text-pine">{product.name}</Link>
+                  <p className="mt-1 flex-1 text-sm text-stone">{product.shortDescription}</p>
+                  <p className="mt-3 font-semibold text-charcoal">{money(product.priceCents)} <span className="font-normal text-stone">/ {product.unitLabel}</span></p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      cart.add(product.id, 1);
+                      setStoveAddedNotice(`${product.name} — ${t.stoveAdded}`);
+                    }}
+                    className={btn("secondary", "sm", "mt-3 w-full")}
+                  >
+                    {t.stoveAdd}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Customer details */}
         <section className="card overflow-hidden">
           <h2 className="flex items-center gap-3 border-b border-line px-6 py-4 font-display text-2xl text-forest">
@@ -273,24 +313,28 @@ export function PreorderClient(p: Props) {
                   {delivery.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />} {delivery.message}
                 </p>
                 {delivery.details.map((d) => (
-                  <p key={d} className="text-stone">{d}</p>
+                  hasStoveFreight && (d === t.stoveFreightNote || d === t.stoveFirewoodNote) ? null : <p key={d} className="text-stone">{d}</p>
                 ))}
+                {hasStoveFreight && <p className="text-stone">{t.stoveFreightNote}</p>}
+                {hasStoveFreight && hasWoodFuel && <p className="text-stone">{t.stoveFirewoodNote}</p>}
                 {!delivery.ok && (
                   <Link href={p.deliveryHref} className="inline-block font-medium text-pine underline underline-offset-2">{t.delivery.seeZones}</Link>
                 )}
               </div>
             ) : null}
-            {p.market === "us" && delivery?.ok && (
+            {p.market === "us" && delivery?.ok && hasWoodFuel && (
               <fieldset className="mt-4 space-y-2 border-t border-line pt-3">
                 <legend className="text-sm font-semibold text-forest">{t.deliveryOptionTitle}</legend>
                 <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-3 text-sm ring-1 ring-line">
                   <input type="radio" checked={deliverySpeed === "standard"} onChange={() => setDeliverySpeed("standard")} className="mt-1 accent-pine" />
                   <span><strong>{t.standardDeliveryOption}</strong><span className="block text-stone">{t.standardDeliveryHelp}</span></span>
                 </label>
-                <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-3 text-sm ring-1 ring-line">
-                  <input type="radio" checked={deliverySpeed === "express"} onChange={() => setDeliverySpeed("express")} className="mt-1 accent-pine" />
-                  <span><strong>{t.expressDeliveryOption}</strong><span className="block text-stone">{t.expressDeliveryHelp}</span></span>
-                </label>
+                {!hasStoveFreight && (
+                  <label className="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-3 text-sm ring-1 ring-line">
+                    <input type="radio" checked={deliverySpeed === "express"} onChange={() => setDeliverySpeed("express")} className="mt-1 accent-pine" />
+                    <span><strong>{t.expressDeliveryOption}</strong><span className="block text-stone">{t.expressDeliveryHelp}</span></span>
+                  </label>
+                )}
               </fieldset>
             )}
           </div>
@@ -338,8 +382,8 @@ export function PreorderClient(p: Props) {
             )}
             <div className="flex justify-between border-t border-line pt-3">
               <span className="text-stone">{t.deliveryLine}</span>
-              <span className={`text-right font-medium ${delivery?.ok && deliverySpeed === "standard" ? "text-success" : "text-stone"}`}>
-                {delivery?.ok && p.market === "us" && deliverySpeed === "express" ? t.expressDeliverySummary : delivery?.ok && delivery.free ? t.deliveryFree : delivery?.ok ? t.deliveryQuoted : "—"}
+              <span className={`text-right font-medium ${delivery?.ok && deliverySpeed === "standard" && !hasStoveFreight ? "text-success" : "text-stone"}`}>
+                {delivery?.ok && p.market === "us" && deliverySpeed === "express" && !hasStoveFreight ? t.expressDeliverySummary : delivery?.ok && delivery.free && !hasStoveFreight ? t.deliveryFree : delivery?.ok ? t.deliveryQuoted : "—"}
               </span>
             </div>
             <div className="flex justify-between">

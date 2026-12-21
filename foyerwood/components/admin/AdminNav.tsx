@@ -29,7 +29,7 @@ export function AdminNav({ user, badges, demo }: { user: { name: string; email: 
   const [open, setOpen] = useState(false);
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
   const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 px-3 py-4">
+    <nav className="min-h-0 flex-1 overflow-y-auto flex flex-col gap-0.5 px-3 py-4">
       {NAV.map(({ href, label, Icon, badge }) => (
         <Link
           key={href}

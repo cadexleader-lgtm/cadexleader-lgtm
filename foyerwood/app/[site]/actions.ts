@@ -150,10 +150,15 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
   const t = getDict(site.lang);
   const ids = productIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 50);
   const products = ids.length ? await getProductsByIds(site.market, ids) : [];
+  const requiresStoveFreight = products.some((p) => p.sku?.startsWith("STOVE-"));
+  const hasWoodFuel = products.some((p) => p.categoryId !== "accessories");
+  if (requiresStoveFreight && !hasWoodFuel) {
+    return { ok: false, message: t.preorder.errors.stoveRequiresWood, details: [], blockedProductIds: products.filter((p) => p.sku?.startsWith("STOVE-")).map((p) => p.id), free: false };
+  }
   const check = await checkDelivery(
     site.market,
     postalCode,
-    products.map((p) => ({ productId: p.id, supplierId: p.supplierId })),
+    products.map((p) => ({ productId: p.id, supplierId: p.supplierId, freightQuoteRequired: p.sku?.startsWith("STOVE-") ?? false })),
     subtotalCents,
   );
   const currency = MARKETS[site.market].currency;
@@ -170,7 +175,10 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
     };
   }
   const details: string[] = [];
-  if (site.market === "us") {
+  if (site.market === "us" && requiresStoveFreight) {
+    if (hasWoodFuel) details.push(t.preorder.stoveFirewoodNote);
+    details.push(t.preorder.stoveFreightNote);
+  } else if (site.market === "us") {
     details.push(t.preorder.delivery.free, t.preorder.delivery.standardUsLead);
   } else if (check.freeDeliveryMinCents > 0 && !check.freeDelivery) {
     details.push(fmt(t.preorder.delivery.freeFrom, { amount: new Intl.NumberFormat(site.locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(check.freeDeliveryMinCents / 100) }));
@@ -187,7 +195,7 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
     message: fmt(t.preorder.delivery.ok, { region: regionName(site.market, check.region ?? "") }),
     details,
     blockedProductIds: [],
-    free: site.market === "us" || check.freeDelivery,
+    free: !requiresStoveFreight && (site.market === "us" || check.freeDelivery),
   };
 }
 
@@ -224,7 +232,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
   const postalCode = str(fd, "postalCode");
   const city = str(fd, "city");
   const instructions = str(fd, "instructions").slice(0, 1000);
-  const deliverySpeed = site.market === "us" && str(fd, "deliverySpeed") === "express" ? "express" : "standard";
+  const requestedDeliverySpeed = site.market === "us" && str(fd, "deliverySpeed") === "express" ? "express" : "standard";
   if (fullName.length < 2 || fullName.length > 120) fieldErrors.fullName = e.fullName;
   if (!z.email().safeParse(email).success) fieldErrors.email = e.email;
   if (!PHONE.test(phone) || phone.replace(/\D/g, "").length < 8) fieldErrors.phone = e.phone;
@@ -239,6 +247,11 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
 
   // Prices, minimums and availability are always re-checked on the server.
   const products = await getProductsByIds(site.market, lines.map((l) => l.id));
+  const requiresStoveFreight = products.some((p) => p.sku?.startsWith("STOVE-"));
+  if (requiresStoveFreight && !products.some((p) => p.categoryId !== "accessories")) {
+    return { status: "error", message: e.stoveRequiresWood };
+  }
+  const deliverySpeed = !requiresStoveFreight && requestedDeliverySpeed === "express" ? "express" : "standard";
   const byId = new Map(products.map((p) => [p.id, p]));
   const items = [];
   for (const l of lines) {
@@ -256,6 +269,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       quantity: l.qty,
       unitPriceCents: p.priceCents,
       unitCostCents: p.costCents,
+      freightQuoteRequired: p.sku?.startsWith("STOVE-") ?? false,
     });
   }
 
@@ -279,6 +293,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       unitPriceCents: 0,
       unitCostCents: gp.costCents,
       isGift: true,
+      freightQuoteRequired: false,
     });
   }
 
@@ -287,7 +302,7 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
     site.market,
     postalCode,
     await listZones(site.market, true),
-    items.map((i) => ({ productId: i.productId, supplierId: i.supplierId })),
+    items.map((i) => ({ productId: i.productId, supplierId: i.supplierId, freightQuoteRequired: i.freightQuoteRequired })),
     subtotal,
   );
   if (!delivery.ok) {
@@ -297,9 +312,15 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
       fieldErrors: { postalCode: t.preorder.delivery.reasons[delivery.reason ?? "region_not_served"] },
     };
   }
-  const savedDeliveryInstructions = deliverySpeed === "express"
-    ? [`Requested delivery option: Express (~2 days). Fee starts at $50 USD; exact amount varies by ZIP/location and must be confirmed on the pro forma invoice before payment.`, instructions].filter(Boolean).join("\n\n").slice(0, 1000)
-    : instructions || null;
+  const savedDeliveryInstructions = [
+    requiresStoveFreight
+      ? "WOOD-STOVE FREIGHT: Pallet/LTL freight must be quoted by ZIP and confirmed on the pro forma before payment. Do not apply firewood delivery pricing to the stove."
+      : null,
+    deliverySpeed === "express"
+      ? "Requested delivery option: Express (~2 days). Fee starts at $50 USD; exact amount varies by ZIP/location and must be confirmed on the pro forma invoice before payment."
+      : null,
+    instructions || null,
+  ].filter(Boolean).join("\n\n").slice(0, 1000) || null;
 
   // Launch offer: a fixed discount per cord for the first orders (added after the delivery check,
   // as a negative line so it appears on the pro forma).
@@ -340,8 +361,8 @@ export async function submitPreorderAction(_: FormState, fd: FormData): Promise<
     discountPercent: promo.discountPercent,
     proforma: {
       validityDays: billing?.validityDays ?? 14,
-      deliveryFree: (site.market === "us" && deliverySpeed === "standard") || delivery.freeDelivery,
-      deliveryNote: t.confirmation.proformaDeliveryNote,
+      deliveryFree: !requiresStoveFreight && ((site.market === "us" && deliverySpeed === "standard") || delivery.freeDelivery),
+      deliveryNote: requiresStoveFreight ? t.preorder.stoveProformaDeliveryNote : t.confirmation.proformaDeliveryNote,
     },
   });
 

@@ -49,6 +49,7 @@ function deliveryInfo(packaging: string, market: string) {
 export async function seedIfEmpty(db: Db, log: (m: string) => void = () => {}): Promise<boolean> {
   const rows = await db.query<{ n: number }>("select count(*)::int as n from markets");
   if (rows[0]?.n > 0) {
+    await seedUSStoves(db, log);
     await ensureAdmin(db, log);
     return false;
   }
@@ -66,9 +67,89 @@ export async function seedIfEmpty(db: Db, log: (m: string) => void = () => {}): 
     await seedSettings(q);
     return true;
   });
+  await seedUSStoves(db, log);
   await ensureAdmin(db, log);
   if (inserted) log("Seed data inserted.");
   return inserted;
+}
+
+const US_STOVE_CATALOG = [
+  {
+    slug: "us-stove-us1269e",
+    sku: "STOVE-US1269E",
+    name: { en: "US Stove US1269E Cast-Iron Wood Stove — 900 sq. ft.", fr: "US Stove US1269E — poêle à bois en fonte, 900 pi²" },
+    short: { en: "Cast-iron wood stove rated for spaces up to 900 sq. ft.; up to 54,000 BTU.", fr: "Poêle à bois en fonte annoncé pour des surfaces jusqu’à 900 pi²; jusqu’à 54 000 BTU." },
+    description: {
+      en: "Manufacturer reference price: $599.99 (checked Dec 21, 2026; subject to change). Rated for up to 900 sq. ft. and up to 54,000 BTU; actual heating depends on the home, climate, installation and fuel. Chimney, installation and pallet/LTL freight are not included. The manufacturer does not approve this model for mobile or modular homes. Availability, final price and freight are confirmed on the pro forma before payment.",
+      fr: "Prix de référence constructeur : 599,99 $ US (vérifié le 21 décembre 2026; susceptible de changer). Annoncé jusqu’à 900 pi² et 54 000 BTU; le chauffage réel dépend du logement, du climat, de l’installation et du combustible. Cheminée, installation et fret sur palette (LTL) non compris. Le fabricant n’approuve pas ce modèle pour les maisons mobiles ou modulaires. Disponibilité, prix final et fret seront confirmés sur la facture pro forma avant paiement.",
+    },
+    delivery: {
+      en: "Ships separately by pallet/LTL. Freight is quoted by ZIP and confirmed on your pro forma invoice before payment; free firewood delivery does not apply to the stove.",
+      fr: "Expédié séparément sur palette (LTL). Le fret est chiffré selon le code postal et confirmé sur la facture pro forma avant paiement; la livraison gratuite du bois ne couvre pas le poêle.",
+    },
+    image: "/images/products/us-stove-us1269e.webp",
+    price: 59999,
+    position: 2001,
+  },
+  {
+    slug: "us-stove-us1100e-l",
+    sku: "STOVE-US1100E-L",
+    name: { en: "US Stove US1100E-L Wood Stove — 1,200 sq. ft.", fr: "US Stove US1100E-L — poêle à bois, 1 200 pi²" },
+    short: { en: "Wood stove with legs, rated for spaces up to 1,200 sq. ft.; up to 68,000 BTU.", fr: "Poêle à bois sur pieds, annoncé pour des surfaces jusqu’à 1 200 pi²; jusqu’à 68 000 BTU." },
+    description: {
+      en: "Manufacturer reference price: $1,099.99 (checked Dec 21, 2026; subject to change). Rated for up to 1,200 sq. ft. and up to 68,000 BTU. Heating coverage depends on the home, climate, installation and fuel. Chimney, installation and pallet/LTL freight are not included. The manufacturer lists no CSA certification; check local code and installation requirements. Availability, final price and freight are confirmed on the pro forma before payment.",
+      fr: "Prix de référence constructeur : 1 099,99 $ US (vérifié le 21 décembre 2026; susceptible de changer). Annoncé jusqu’à 1 200 pi² et 68 000 BTU. La surface chauffée dépend du logement, du climat, de l’installation et du combustible. Cheminée, installation et fret sur palette (LTL) non compris. Le fabricant indique l’absence de certification CSA; vérifiez les règles locales et les exigences d’installation. Disponibilité, prix final et fret seront confirmés sur la facture pro forma avant paiement.",
+    },
+    delivery: {
+      en: "Ships separately by pallet/LTL. Freight is quoted by ZIP and confirmed on your pro forma invoice before payment; free firewood delivery does not apply to the stove.",
+      fr: "Expédié séparément sur palette (LTL). Le fret est chiffré selon le code postal et confirmé sur la facture pro forma avant paiement; la livraison gratuite du bois ne couvre pas le poêle.",
+    },
+    image: "/images/products/us-stove-us1100e-l.webp",
+    price: 109999,
+    position: 2002,
+  },
+  {
+    slug: "us-stove-us2500e-bl",
+    sku: "STOVE-US2500E-BL",
+    name: { en: "US Stove US2500E-BL Wood Stove with Blower — 2,500 sq. ft.", fr: "US Stove US2500E-BL avec soufflerie — 2 500 pi²" },
+    short: { en: "High-capacity wood stove rated for spaces up to 2,500 sq. ft.; 100 CFM blower included.", fr: "Poêle à bois grande capacité annoncé pour des surfaces jusqu’à 2 500 pi²; soufflerie de 100 CFM incluse." },
+    description: {
+      en: "Manufacturer reference price: $1,399.99 (checked Dec 21, 2026; subject to change). Rated for up to 2,500 sq. ft., up to 112,800 BTU, with a 100 CFM blower. Heating coverage depends on the home, climate, installation and fuel. Chimney, installation and pallet/LTL freight are not included. The manufacturer lists no CSA certification and mobile-home approval for the USA only. Check local code and installation requirements. Availability, final price and freight are confirmed on the pro forma before payment.",
+      fr: "Prix de référence constructeur : 1 399,99 $ US (vérifié le 21 décembre 2026; susceptible de changer). Annoncé jusqu’à 2 500 pi² et 112 800 BTU; soufflerie de 100 CFM incluse. La surface chauffée dépend du logement, du climat, de l’installation et du combustible. Cheminée, installation et fret sur palette (LTL) non compris. Le fabricant indique l’absence de certification CSA et une approbation pour maison mobile limitée aux États-Unis. Vérifiez les règles locales et les exigences d’installation. Disponibilité, prix final et fret seront confirmés sur la facture pro forma avant paiement.",
+    },
+    delivery: {
+      en: "Ships separately by pallet/LTL. Freight is quoted by ZIP and confirmed on your pro forma invoice before payment; free firewood delivery does not apply to the stove.",
+      fr: "Expédié séparément sur palette (LTL). Le fret est chiffré selon le code postal et confirmé sur la facture pro forma avant paiement; la livraison gratuite du bois ne couvre pas le poêle.",
+    },
+    image: "/images/products/us-stove-us2500e-bl.webp",
+    price: 139999,
+    position: 2003,
+  },
+] as const;
+
+async function seedUSStoves(db: Db, log: (message: string) => void) {
+  const market = await db.query("select id from markets where id = 'us'");
+  const category = await db.query("select id from product_categories where id = 'accessories'");
+  if (!market.length || !category.length) return;
+
+  let added = 0;
+  for (const product of US_STOVE_CATALOG) {
+    const rows = await db.query<{ id: string }>(
+      `insert into products (
+         market_id, category_id, supplier_id, slug, sku, name, short_description, description, delivery_info, images,
+         packaging, unit, packing, min_qty, price_cents, is_available, active, featured, position
+       ) values (
+         'us', 'accessories', null, $1, $2, $3::text::jsonb, $4::text::jsonb, $5::text::jsonb, $6::text::jsonb, $7::text::jsonb,
+         'none', 'piece', 'stacked', 1, $8, true, true, false, $9
+       ) on conflict (market_id, slug) do nothing returning id`,
+      [product.slug, product.sku, json(product.name), json(product.short), json(product.description), json(product.delivery), json([product.image]), product.price, product.position],
+    );
+    added += rows.length;
+  }
+  await db.query(
+    "insert into inventory (product_id, track_stock, quantity, low_stock_threshold) select id, false, 0, 0 from products where market_id = 'us' and sku like 'STOVE-%' on conflict (product_id) do nothing",
+  );
+  if (added) log(`Added ${added} US wood-stove product(s).`);
 }
 
 async function seedMarkets(q: Queryable) {

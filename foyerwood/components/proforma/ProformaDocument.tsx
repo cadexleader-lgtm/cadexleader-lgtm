@@ -28,9 +28,11 @@ const TXT = {
     adjustment: "Ajustement de prix",
     delivery: "Livraison",
     deliveryFree: "Offerte",
+    deliveryQuoted: "À confirmer avant paiement",
     taxes: "Taxes",
     taxesIncluded: "Incluses dans les prix",
     toPay: "Total à payer",
+    toPayPending: "Estimation — fret à confirmer",
     payTitle: "Modes de règlement",
     interac: "Virement Interac à",
     interacMsg: "message : {ref}",
@@ -40,11 +42,14 @@ const TXT = {
     beneficiary: "Bénéficiaire",
     reference: "Référence à indiquer",
     amount: "Montant",
+    amountPending: "Montant indicatif",
+    stovePaymentPending: "Ne réglez pas cette version. Nous confirmerons la disponibilité, le prix du poêle et le fret LTL, puis vous enverrons une pro forma actualisée avant paiement.",
     bankMissing: "Coordonnées bancaires communiquées par votre conseiller.",
     notes: "Remarques",
     legalTitle: "Informations importantes",
     l1: "Ce document est une facture pro forma : il ne constitue pas une facture. La facture définitive vous est remise après réception du paiement.",
     l2: "Votre commande est confirmée uniquement après réception et vérification de votre paiement. Les quantités et le prix sont garantis jusqu'à la date de validité indiquée.",
+    l2StovePending: "Cette version est provisoire pour le poêle : disponibilité, prix final et fret LTL selon le code postal restent à confirmer. Ne procédez à aucun paiement avant réception d'une pro forma actualisée.",
     l3: "Sécurité : nous ne vous demanderons jamais de payer par un autre moyen ni sur un autre compte que celui indiqué ci-dessus. En cas de doute, contactez-nous avant tout paiement.",
     withdrawal: "Vous disposez d'un délai de rétractation de 14 jours à compter de la livraison, dans les conditions prévues par nos conditions générales de vente.",
     mediator: "Médiation de la consommation : {m}",
@@ -73,9 +78,11 @@ const TXT = {
     adjustment: "Price adjustment",
     delivery: "Delivery",
     deliveryFree: "Free",
+    deliveryQuoted: "To be confirmed before payment",
     taxes: "Taxes",
     taxesIncluded: "Included in prices",
     toPay: "Total due",
+    toPayPending: "Estimate — freight pending",
     payTitle: "Payment options",
     interac: "Interac e-Transfer to",
     interacMsg: "message: {ref}",
@@ -85,11 +92,14 @@ const TXT = {
     beneficiary: "Account holder",
     reference: "Payment reference",
     amount: "Amount",
+    amountPending: "Indicative amount",
+    stovePaymentPending: "Do not pay this version. We will confirm availability, the stove price and LTL freight, then send an updated pro forma invoice before payment.",
     bankMissing: "Bank details provided by your advisor.",
     notes: "Notes",
     legalTitle: "Important information",
     l1: "This is a pro forma invoice: it is not a tax invoice. The final invoice is issued once payment has been received.",
     l2: "Your order is confirmed only once your payment has been received and verified. Quantities and prices are guaranteed until the validity date shown.",
+    l2StovePending: "This version is provisional for the stove: availability, final price and LTL freight by ZIP code still need confirmation. Do not pay until you receive an updated pro forma invoice.",
     l3: "Security: we will never ask you to pay by any other means or into any account other than the one shown above. If in doubt, contact us before paying.",
     withdrawal: "",
     mediator: "Consumer mediation: {m}",
@@ -141,6 +151,9 @@ export function ProformaDocument({
   const pay = paymentMethods(billing ?? undefined, total, quotation.currency, order.marketId);
   const sellerName = company.legalName || company.tradeName || "Foyerwood";
   const contactEmail = market.contactEmail || company.email;
+  const isStoveFreightPending = Boolean(
+    order.deliveryInstructions?.includes("WOOD-STOVE FREIGHT:") && quotation.deliveryCents === 0,
+  );
 
   return (
     <article className="proforma mx-auto w-full max-w-[210mm] bg-white text-[13px] leading-relaxed text-charcoal shadow-[0_30px_80px_-40px_rgb(22_21_21/0.45)] print:max-w-none print:text-[11.5px] print:leading-snug print:shadow-none">
@@ -229,10 +242,10 @@ export function ProformaDocument({
             {adjustment !== 0 && (
               <div className="flex justify-between"><dt className="text-stone">{t.adjustment}</dt><dd className="tabular-nums">{adjustment > 0 ? "+" : "−"}{money(Math.abs(adjustment))}</dd></div>
             )}
-            <div className="flex justify-between"><dt className="text-stone">{t.delivery}</dt><dd className="tabular-nums">{quotation.deliveryCents > 0 ? money(quotation.deliveryCents) : t.deliveryFree}</dd></div>
+            <div className="flex justify-between"><dt className="text-stone">{t.delivery}</dt><dd className="tabular-nums">{quotation.deliveryCents > 0 ? money(quotation.deliveryCents) : isStoveFreightPending || quotation.notes ? t.deliveryQuoted : t.deliveryFree}</dd></div>
             <div className="flex justify-between"><dt className="text-stone">{t.taxes}</dt><dd className="tabular-nums">{quotation.taxCents > 0 ? money(quotation.taxCents) : market.pricesIncludeTax ? t.taxesIncluded : money(0)}</dd></div>
             <div className="mt-2 flex items-baseline justify-between border-t-2 border-forest pt-3">
-              <dt className="font-semibold text-forest">{t.toPay}</dt>
+              <dt className="font-semibold text-forest">{isStoveFreightPending ? t.toPayPending : t.toPay}</dt>
               <dd className="font-display text-[1.9rem] leading-none tabular-nums text-forest">{money(total)}</dd>
             </div>
           </dl>
@@ -242,8 +255,10 @@ export function ProformaDocument({
         <section className="mt-8 grid gap-0 overflow-hidden rounded-[4px] ring-1 ring-wood/40 break-inside-avoid sm:grid-cols-[1.3fr_1fr] print:mt-3 print:grid-cols-[1.3fr_1fr]">
           <div className="bg-wood-100/50 p-5 print:p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-wood-600">{t.payTitle}</p>
-            {quotation.validUntil && <p className="mt-1 font-semibold text-forest">{fill(t.payBefore, { date: date(quotation.validUntil) })}</p>}
-            {hasAnyPayment(pay) ? (
+            {quotation.validUntil && !isStoveFreightPending && <p className="mt-1 font-semibold text-forest">{fill(t.payBefore, { date: date(quotation.validUntil) })}</p>}
+            {isStoveFreightPending ? (
+              <p className="mt-3 font-semibold text-forest">{t.stovePaymentPending}</p>
+            ) : hasAnyPayment(pay) ? (
               <dl className="mt-3 space-y-2.5 print:space-y-1.5">
                 {pay.interac && (
                   <div>
@@ -272,7 +287,7 @@ export function ProformaDocument({
           <div className="flex flex-col justify-center gap-2 bg-forest-950 p-5 text-cream print:p-4">
             <p className="text-[10px] uppercase tracking-[0.2em] text-cream/60">{t.reference}</p>
             <p className="font-mono text-lg font-semibold text-wood">{quotation.number}</p>
-            <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-cream/60">{t.amount}</p>
+            <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-cream/60">{isStoveFreightPending ? t.amountPending : t.amount}</p>
             <p className="font-display text-2xl leading-none tabular-nums">{money(total)}</p>
           </div>
         </section>
@@ -289,7 +304,7 @@ export function ProformaDocument({
           <p className="font-semibold uppercase tracking-[0.16em] text-charcoal">{t.legalTitle}</p>
           <ul className="mt-2 space-y-1 print:mt-1 print:space-y-0.5">
             <li>{t.l1}</li>
-            <li>{t.l2}</li>
+            <li>{isStoveFreightPending ? t.l2StovePending : t.l2}</li>
             <li className="font-medium text-charcoal">{t.l3}</li>
             {order.marketId === "fr" && t.withdrawal && <li>{t.withdrawal}</li>}
             {billing?.taxMention && <li className="whitespace-pre-line text-charcoal">{billing.taxMention}</li>}
