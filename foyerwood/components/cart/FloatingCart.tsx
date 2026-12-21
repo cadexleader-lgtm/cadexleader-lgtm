@@ -37,11 +37,14 @@ export function FloatingCart({
       setBump((b) => b + 1);
       setPlus({ qty: lastAdded.qty, key: lastAdded.at });
     };
-    const target = btnRef.current?.getBoundingClientRect();
     const origin = lastAdded.origin;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const compactViewport = window.matchMedia("(max-width: 1023px)").matches;
-    if (compactViewport || reduce || !origin || !target || target.width === 0 || typeof document.body.animate !== "function") {
+    const targetElement = compactViewport
+      ? document.querySelector<HTMLElement>('[data-cart-animation-target="mobile"]')
+      : btnRef.current;
+    const target = targetElement?.getBoundingClientRect();
+    if (reduce || !origin || !target || target.width === 0 || typeof document.body.animate !== "function") {
       land();
       return;
     }

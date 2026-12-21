@@ -58,15 +58,15 @@ function rememberSite(id: string) {
 export function Header(p: HeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { count, ready, openDrawer } = useCart();
+  const { count, ready, openDrawer, drawerOpen, lastAdded } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [siteOpen, setSiteOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [bump, setBump] = useState(false);
+  const [bumpKey, setBumpKey] = useState(0);
   const [focusSearch, setFocusSearch] = useState(false);
   const siteRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const prevCount = useRef(count);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -76,14 +76,12 @@ export function Header(p: HeaderProps) {
   }, []);
 
   useEffect(() => {
-    if (ready && count > prevCount.current) {
-      setBump(true);
-      const t = setTimeout(() => setBump(false), 600);
-      prevCount.current = count;
-      return () => clearTimeout(t);
-    }
-    prevCount.current = count;
-  }, [count, ready]);
+    if (!ready || !lastAdded) return;
+    setBump(true);
+    setBumpKey((key) => key + 1);
+    const t = setTimeout(() => setBump(false), 600);
+    return () => clearTimeout(t);
+  }, [lastAdded, ready]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -155,7 +153,7 @@ export function Header(p: HeaderProps) {
       className={`relative flex h-9 items-center gap-2 rounded-[3px] bg-wood pl-3 pr-3 text-[0.78rem] font-semibold text-ink transition hover:bg-ember ${bump ? "scale-105" : ""}`}
       aria-label={p.labels.cartCount.replace("{n}", String(count))}
     >
-      <ShoppingBasket className="h-4 w-4" />
+      <ShoppingBasket key={`header-cart-${bumpKey}`} className={`h-4 w-4 ${bump ? "animate-cart-bump" : ""}`} />
       {!compact && <span className="hidden uppercase tracking-wide sm:inline">{p.labels.cart}</span>}
       <span className="flex h-5 min-w-5 items-center justify-center rounded-[2px] bg-ink px-1 text-[0.7rem] font-bold text-cream">{ready ? count : 0}</span>
     </button>
@@ -340,17 +338,32 @@ export function Header(p: HeaderProps) {
           {mobileItems.map(({ href, label, Icon, cart }) => {
             const active = isActive(href);
             const visibleCount = ready ? count : 0;
-            return (
+            return cart ? (
+              <button
+                key={href}
+                type="button"
+                onClick={openDrawer}
+                aria-haspopup="dialog"
+                aria-expanded={drawerOpen}
+                aria-label={p.labels.cartCount.replace("{n}", String(visibleCount))}
+                className={`flex h-[3.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.66rem] font-medium leading-none transition-colors ${active || drawerOpen ? "bg-cream text-forest" : "text-stone hover:bg-cream/70 hover:text-forest"}`}
+              >
+                <span key={`mobile-cart-${bumpKey}`} data-cart-animation-target="mobile" className={`relative ${bump ? "animate-cart-bump" : ""}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-wood px-1 text-[0.58rem] font-bold leading-none text-ink">{visibleCount}</span>
+                </span>
+                <span className="max-w-full truncate">{label}</span>
+              </button>
+            ) : (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                aria-label={cart ? p.labels.cartCount.replace("{n}", String(visibleCount)) : label}
+                aria-label={label}
                 className={`flex h-[3.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[0.66rem] font-medium leading-none transition-colors ${active ? "bg-cream text-forest" : "text-stone hover:bg-cream/70 hover:text-forest"}`}
               >
                 <span className="relative">
                   <Icon className="h-5 w-5" aria-hidden="true" />
-                  {cart && <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-wood px-1 text-[0.58rem] font-bold leading-none text-ink">{visibleCount}</span>}
                 </span>
                 <span className="max-w-full truncate">{label}</span>
               </Link>

@@ -95,19 +95,18 @@ export default async function HomePage({ params }: SiteParams) {
   const steps = t.calculator.steps;
 
   const heroCopy = t.home.slides[0];
-  const slides: Slide[] = [
-    {
-      kicker: heroCopy.kicker,
-      title: heroCopy.title,
-      text: heroCopy.text,
-      cta: heroCopy.cta,
-      secondary: { label: heroCopy.secondary, href: routePath(site, "calculator") },
-      image: "/images/ambiance/crate-driveway.webp",
-      alt: t.home.hero.photoAlt,
-      position: "68% 50%",
-      href: routePath(site, "shop"),
-    },
+  const heroImages = [
+    { image: "/images/photos/firewood-crates-yard.webp", position: "50% 50%" },
+    { image: "/images/photos/kiln-dried-crates.webp", position: "50% 42%" },
   ];
+  const slides: Slide[] = heroImages.map(({ image, position }) => ({
+    ...heroCopy,
+    secondary: { label: heroCopy.secondary, href: routePath(site, "calculator") },
+    image,
+    alt: t.home.hero.photoAlt,
+    position,
+    href: routePath(site, "shop"),
+  }));
 
   const underline = "text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-[6px] transition hover:decoration-forest";
 
@@ -115,6 +114,13 @@ export default async function HomePage({ params }: SiteParams) {
     <>
       <HeroSlider
         slides={slides}
+        labels={{
+          previous: t.common.previous,
+          next: t.common.next,
+          slide: t.common.slide,
+          pause: t.common.pause,
+          play: t.common.play,
+        }}
         assurances={[
           { text: t.marketing.zeroToday.replace("{zero}", formatMoney(0, market.currency, site.locale)) },
           { text: t.marketing.payAfter },
