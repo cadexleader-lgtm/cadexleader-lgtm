@@ -142,6 +142,8 @@ export interface DeliveryCheckResult {
   details: string[];
   blockedProductIds: string[];
   free: boolean;
+  freeDeliveryAvailable: boolean;
+  freeDeliveryMinCents: number | null;
 }
 
 export async function checkDeliveryAction(siteId: string, postalCode: string, productIds: string[] = [], subtotalCents = 0): Promise<DeliveryCheckResult> {
@@ -153,7 +155,7 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
   const requiresStoveFreight = products.some((p) => p.sku?.startsWith("STOVE-"));
   const hasWoodFuel = products.some((p) => p.categoryId !== "accessories");
   if (requiresStoveFreight && !hasWoodFuel) {
-    return { ok: false, message: t.preorder.errors.stoveRequiresWood, details: [], blockedProductIds: products.filter((p) => p.sku?.startsWith("STOVE-")).map((p) => p.id), free: false };
+    return { ok: false, message: t.preorder.errors.stoveRequiresWood, details: [], blockedProductIds: products.filter((p) => p.sku?.startsWith("STOVE-")).map((p) => p.id), free: false, freeDeliveryAvailable: false, freeDeliveryMinCents: null };
   }
   const check = await checkDelivery(
     site.market,
@@ -172,6 +174,8 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
       details,
       blockedProductIds: check.blockedProductIds,
       free: false,
+      freeDeliveryAvailable: false,
+      freeDeliveryMinCents: null,
     };
   }
   const details: string[] = [];
@@ -196,6 +200,8 @@ export async function checkDeliveryAction(siteId: string, postalCode: string, pr
     details,
     blockedProductIds: [],
     free: !requiresStoveFreight && (site.market === "us" || check.freeDelivery),
+    freeDeliveryAvailable: site.market === "us" || (check.zones.length > 0 && check.zones.every((zone) => zone.freeDelivery)),
+    freeDeliveryMinCents: check.freeDeliveryMinCents,
   };
 }
 

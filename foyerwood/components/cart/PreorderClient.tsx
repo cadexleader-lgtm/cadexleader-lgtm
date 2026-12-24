@@ -4,7 +4,7 @@ import { trackMeta } from "@/components/tracking/MetaPixel";
 
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, Landmark, Loader2, MapPin, MessageCircle, ShieldCheck, Trash2, Truck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Gift, Landmark, Loader2, MapPin, MessageCircle, ShieldCheck, Trash2, Truck } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { evaluatePromotions, type ResolvedPromotions } from "@/lib/promotions";
 import { PromoNudges } from "./PromoNudges";
@@ -41,6 +41,8 @@ interface Props {
   proof?: React.ReactNode;
   promotions: ResolvedPromotions | null;
   promoLabels: Dict["promo"];
+  cartLabels: Dict["cartDrawer"];
+  freeThresholdCents: number | null;
   /** Launch offer (discount per cord) while it is active, with its label. */
   launch?: { centsPerCord: number; label: string } | null;
 }
@@ -82,6 +84,38 @@ export function PreorderClient(p: Props) {
     if (hasStoveFreight) setDeliverySpeed("standard");
   }, [hasStoveFreight]);
   const subtotal = lines.reduce((s, l) => s + l.product.priceCents * l.qty, 0);
+  const deliveryThresholdCents = delivery?.ok ? delivery.freeDeliveryMinCents : p.freeThresholdCents;
+  const deliveryFreeAvailable = delivery?.ok ? delivery.freeDeliveryAvailable : p.freeThresholdCents !== null;
+  const deliveryFreeConfirmed = delivery?.ok && delivery.free && !(p.market === "us" && deliverySpeed === "express") && !hasStoveFreight;
+  const showDeliveryProgress =
+    !hasStoveFreight &&
+    !(p.market === "us" && deliverySpeed === "express") &&
+    deliveryFreeAvailable &&
+    deliveryThresholdCents !== null &&
+    deliveryThresholdCents > 0 &&
+    delivery?.ok !== false;
+  const deliveryProgress = deliveryFreeConfirmed
+    ? 100
+    : showDeliveryProgress && deliveryThresholdCents
+      ? Math.min(100, Math.round((subtotal / deliveryThresholdCents) * 100))
+      : 0;
+  const deliveryMessage = hasStoveFreight
+    ? t.stoveFreightNote
+    : delivery?.ok && p.market === "us" && deliverySpeed === "express"
+      ? t.expressDeliverySummary
+      : delivery?.ok && delivery.free
+        ? p.cartLabels.freeOk
+        : delivery?.ok === false
+          ? delivery.message
+          : deliveryFreeAvailable && deliveryThresholdCents !== null && deliveryThresholdCents > 0
+            ? subtotal >= deliveryThresholdCents
+              ? p.cartLabels.freeOk
+              : p.cartLabels.freeLeft.replace("{amount}", money(deliveryThresholdCents - subtotal))
+            : delivery?.ok
+              ? t.delivery.feeQuoted
+              : deliveryFreeAvailable
+                ? t.delivery.free
+                : t.delivery.feeQuoted;
   const promo = evaluatePromotions(
     p.promotions,
     lines.map((l) => ({ priceCents: l.product.priceCents, qty: l.qty, categoryId: l.product.categoryId })),
@@ -234,27 +268,58 @@ export function PreorderClient(p: Props) {
           </div>
         </section>
 
+        {(promo.nextGift || promo.nextTier || promo.gifts.length > 0 || p.freeThresholdCents !== null) && (
+          <section className="card space-y-4 p-4 sm:p-5" aria-live="polite">
+            {(promo.nextGift || promo.nextTier) && (
+              <PromoNudges result={promo} labels={p.promoLabels} money={money} />
+            )}
+            {promo.gifts.map((gift) => (
+              <p key={gift.productId} className="flex items-start gap-2 text-sm font-medium text-forest">
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-wood-600" />
+                <span>{p.promoLabels.giftReached.replace("{gift}", gift.name)} · {p.promoLabels.free}</span>
+              </p>
+            ))}
+            <div className="border-t border-line pt-3">
+              <p className={`flex items-start gap-2 text-sm font-medium ${delivery?.ok === false ? "text-danger" : "text-charcoal"}`}>
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-wood-600" />
+                <span>{deliveryMessage}</span>
+              </p>
+              {showDeliveryProgress && (
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream-200" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={deliveryProgress}>
+                  <div className="h-full rounded-full bg-wood transition-[width] duration-500" style={{ width: `${deliveryProgress}%` }} />
+                </div>
+              )}
+              {!delivery && <p className="mt-1.5 pl-6 text-xs text-stone">{p.cartLabels.freeHint}</p>}
+            </div>
+          </section>
+        )}
+
         {stoveAddedNotice && <p role="status" className="rounded-xl bg-sage-100 px-4 py-3 text-sm text-pine">{stoveAddedNotice}</p>}
         {stoveSuggestions.length > 0 && (
-          <section className="rounded-2xl border border-wood/20 bg-wood-100/30 p-5 sm:p-6">
-            <h2 className="font-display text-2xl text-forest">{t.stoveUpsellTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone">{t.stoveUpsellText}</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <section className="rounded-2xl border border-wood/20 bg-wood-100/30 p-4 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="font-display text-lg leading-snug text-forest sm:text-2xl">{t.stoveUpsellTitle}</h2>
+              <Link href="#customer-details" className="shrink-0 pt-1 text-xs font-semibold text-pine underline underline-offset-4 hover:text-forest sm:text-sm">
+                {t.stoveSkip}
+              </Link>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-stone sm:text-sm">{t.stoveUpsellText}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {stoveSuggestions.map((product) => (
-                <article key={product.id} className="flex flex-col rounded-xl bg-white p-3 shadow-sm ring-1 ring-line">
-                  <Link href={`${p.productBase}/${product.slug}`} className="h-36 overflow-hidden rounded-lg">
-                    <ProductVisual image={product.image} alt={product.name} sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw" className="h-full w-full" />
+                <article key={product.id} className="flex min-w-0 flex-col rounded-xl bg-white p-2 shadow-sm ring-1 ring-line sm:p-3">
+                  <Link href={`${p.productBase}/${product.slug}`} className="h-20 overflow-hidden rounded-lg sm:h-32">
+                    <ProductVisual image={product.image} alt={product.name} sizes="(min-width: 1280px) 20vw, (min-width: 640px) 25vw, 44vw" className="h-full w-full" />
                   </Link>
-                  <Link href={`${p.productBase}/${product.slug}`} className="mt-3 font-semibold text-forest hover:text-pine">{product.name}</Link>
-                  <p className="mt-1 flex-1 text-sm text-stone">{product.shortDescription}</p>
-                  <p className="mt-3 font-semibold text-charcoal">{money(product.priceCents)} <span className="font-normal text-stone">/ {product.unitLabel}</span></p>
+                  <Link href={`${p.productBase}/${product.slug}`} className="mt-2 line-clamp-2 text-xs font-semibold leading-snug text-forest hover:text-pine sm:mt-3 sm:text-sm">{product.name}</Link>
+                  <p className="mt-1 line-clamp-2 flex-1 text-[0.68rem] leading-snug text-stone sm:text-xs">{product.shortDescription}</p>
+                  <p className="mt-2 text-sm font-semibold text-charcoal sm:text-base">{money(product.priceCents)} <span className="font-normal text-stone">/ {product.unitLabel}</span></p>
                   <button
                     type="button"
                     onClick={() => {
                       cart.add(product.id, 1);
                       setStoveAddedNotice(`${product.name} — ${t.stoveAdded}`);
                     }}
-                    className={btn("secondary", "sm", "mt-3 w-full")}
+                    className={btn("secondary", "sm", "mt-2 min-h-9 w-full px-1 text-[0.68rem] leading-tight sm:mt-3 sm:px-2 sm:text-sm")}
                   >
                     {t.stoveAdd}
                   </button>
@@ -265,7 +330,7 @@ export function PreorderClient(p: Props) {
         )}
 
         {/* Customer details */}
-        <section className="card overflow-hidden">
+        <section id="customer-details" className="card scroll-mt-24 overflow-hidden">
           <h2 className="flex items-center gap-3 border-b border-line px-6 py-4 font-display text-2xl text-forest">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-forest font-sans text-sm text-cream">2</span>
             {t.details}
@@ -370,9 +435,6 @@ export function PreorderClient(p: Props) {
                 <span>{p.promoLabels.discountLine.replace("{pct}", String(promo.discountPercent))}</span>
                 <span className="tabular-nums">−{money(promo.discountCents)}</span>
               </div>
-            )}
-            {(promo.nextGift || promo.nextTier) && (
-              <PromoNudges result={promo} labels={p.promoLabels} money={money} className="rounded-xl bg-wood-100/60 p-3" />
             )}
             {launchCents > 0 && p.launch && (
               <div className="flex justify-between gap-3 font-medium text-success">

@@ -94,19 +94,23 @@ export default async function HomePage({ params }: SiteParams) {
   const sampleUnit = t.calculator.result.units[sampleResult.unit as keyof typeof t.calculator.result.units];
   const steps = t.calculator.steps;
 
-  const heroCopy = t.home.slides[0];
   const heroImages = [
-    { image: "/images/photos/firewood-crates-yard.webp", position: "50% 50%" },
-    { image: "/images/photos/kiln-dried-crates.webp", position: "50% 42%" },
+    { image: "/images/photos/firewood-crates-yard.webp", position: "50% 50%", href: routePath(site, "shop"), secondaryHref: routePath(site, "calculator") },
+    { image: "/images/photos/kiln-dried-crates.webp", position: "50% 42%", href: routePath(site, "calculator"), secondaryHref: routePath(site, "faq") },
+    { image: "/images/photos/kiln-dried-crate-covered.webp", position: "50% 54%", href: routePath(site, "delivery"), secondaryHref: routePath(site, "faq") },
+    { image: "/images/photos/compressed-logs-cages.webp", position: "50% 50%", href: routePath(site, "shop"), secondaryHref: routePath(site, "calculator") },
   ];
-  const slides: Slide[] = heroImages.map(({ image, position }) => ({
-    ...heroCopy,
-    secondary: { label: heroCopy.secondary, href: routePath(site, "calculator") },
-    image,
-    alt: t.home.hero.photoAlt,
-    position,
-    href: routePath(site, "shop"),
-  }));
+  const slides: Slide[] = heroImages.map(({ image, position, href, secondaryHref }, index) => {
+    const { photoAlt, ...copy } = t.home.slides[index];
+    return {
+      ...copy,
+      secondary: { label: copy.secondary, href: secondaryHref },
+      image,
+      alt: photoAlt,
+      position,
+      href,
+    };
+  });
 
   const underline = "text-sm font-semibold text-forest underline decoration-forest/25 underline-offset-[6px] transition hover:decoration-forest";
 

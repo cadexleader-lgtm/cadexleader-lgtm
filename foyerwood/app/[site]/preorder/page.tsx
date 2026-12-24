@@ -19,7 +19,7 @@ const POSTAL = { fr: "75011", ca: "H2X 1Y4", us: "10001" } as const;
 const PHONE = { fr: "+33 6 12 34 56 78", ca: "+1 514 555 0123", us: "+1 212 555 0123" } as const;
 
 export default async function PreorderPage({ params }: SiteParams) {
-  const { site, t, market, settings } = await loadSite((await params).site);
+  const { site, t, market, settings, freeThresholdCents } = await loadSite((await params).site);
   const [all, reviews, stats] = await Promise.all([listProducts(site.market, site.lang), listApprovedReviews(site.market, 2), reviewStats(site.market)]);
   const products = all.map((p) => toPublicProduct(p, site.lang));
   const [promotions, launch] = await Promise.all([resolvePromotions(site.market, site.lang), launchStatus(site.market)]);
@@ -51,6 +51,8 @@ export default async function PreorderPage({ params }: SiteParams) {
         phonePlaceholder={PHONE[site.market]}
         promotions={promotions}
         promoLabels={t.promo}
+        cartLabels={t.cartDrawer}
+        freeThresholdCents={freeThresholdCents}
         launch={launch.active ? { centsPerCord: launch.centsPerCord, label: fmt(t.offers.line, { amount: money(site, launch.centsPerCord, market.currency) }) } : null}
         proof={<ReviewsProof reviews={reviews} stats={stats} t={t} locale={site.locale} href={routePath(site, "reviews")} variant="aside" className="mt-4" />}
         calculatorLabel={t.nav.calculator}
